@@ -99,12 +99,12 @@
 
         <button onclick="selectTab('siswa')" id="nav-siswa" class="nav-btn text-slate-700 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
           <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 text-amber-500"></i>
-          <span>Calon Siswa & Pre-Tes</span>
+          <span>Pendaftaran Calon Siswa</span>
         </button>
 
         <button onclick="selectTab('hasil')" id="nav-hasil" class="nav-btn text-slate-700 hover:bg-emerald-50 border-2 border-transparent hover:border-emerald-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
           <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 text-sky-600"></i>
-          <span>Hasil Pendaftaran</span>
+          <span>Hasil Pendaftaran & Rekomendasi</span>
         </button>
 
         <button onclick="selectTab('rekapan-siswa')" id="nav-rekapan-siswa" class="nav-btn text-slate-700 hover:bg-indigo-50 border-2 border-transparent hover:border-indigo-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
@@ -114,7 +114,7 @@
 
         <button onclick="selectTab('hasil-pengajar')" id="nav-hasil-pengajar" class="nav-btn text-slate-700 hover:bg-sky-50 border-2 border-transparent hover:border-sky-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
           <i data-lucide="award" class="w-4 h-4 shrink-0 text-orange-500"></i>
-          <span>Hasil Tes Pengajar</span>
+          <span>Hasil Tes Calon Pengajar</span>
         </button>
 
         <div class="pt-4 mt-4 border-t-2 border-dashed border-amber-200">
@@ -163,7 +163,7 @@
             <p class="text-sky-100 text-sm sm:text-base mb-6 font-medium">Belajar asyik dan terarah untuk mata pelajaran <b>Matematika</b> dan <b>Bahasa Indonesia</b> bersama guru-guru SD terbaik se-Kota Manado.</p>
             <div class="flex flex-wrap gap-3">
               <button onclick="selectTab('siswa')" class="sd-btn-sun font-extrabold px-5 py-3 rounded-2xl text-sm transition flex items-center gap-2">
-                <i data-lucide="pen-tool" class="w-4 h-4"></i> Mulai Pre-Test Siswa
+                <i data-lucide="pen-tool" class="w-4 h-4"></i> Pendaftaran Calon Siswa
               </button>
               <button onclick="selectTab('pengajar')" class="bg-white text-sky-800 hover:bg-sky-50 font-extrabold px-5 py-3 rounded-2xl text-sm border-2 border-sky-200 shadow-[0_4px_0_#bae6fd] transition flex items-center gap-2">
                 <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Calon Pengajar
@@ -187,13 +187,21 @@
               <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Calon Pengajar</span>
               <span class="text-xl">👩‍🏫</span>
             </div>
-            <div id="stat-pengajar" class="font-display text-3xl font-bold text-emerald-600">-</div>
-            <div class="text-xs text-emerald-700 font-semibold mt-1">Matematika & B. Indonesia</div>
+            <div class="grid grid-cols-2 gap-2 mt-1">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-center">
+                <div class="text-[11px] font-bold text-emerald-800">B. Indonesia</div>
+                <div id="stat-pengajar-bindo" class="font-display text-2xl font-bold text-emerald-700">-</div>
+              </div>
+              <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5 text-center">
+                <div class="text-[11px] font-bold text-sky-800">Matematika</div>
+                <div id="stat-pengajar-mtk" class="font-display text-2xl font-bold text-sky-700">-</div>
+              </div>
+            </div>
           </div>
 
           <div class="sd-card p-5 rounded-3xl border-amber-200 shadow-[0_5px_0_#fde68a]">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Peserta Pre-Tes</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Calon Peserta Bimbel</span>
               <span class="text-xl">🎒</span>
             </div>
             <div id="stat-siswa" class="font-display text-3xl font-bold text-amber-600">-</div>
@@ -218,7 +226,6 @@
             <div>
               <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
               <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
-              <p class="text-sm text-slate-600">Ketik nama sekolah untuk memilih dari sugesti data Spreadsheet.</p>
             </div>
             <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
               <i data-lucide="shield-lock" class="w-4 h-4 text-orange-600"></i> Akses Master
@@ -260,14 +267,14 @@
         </div>
       </section>
 
-      <!-- C. PENDAFTARAN CALON SISWA & PRE-TEST -->
+      <!-- C. PENDAFTARAN CALON SISWA -->
       <section id="tab-siswa" class="tab-content hidden">
         <div id="siswa-closed-alert" class="hidden max-w-xl bg-red-50 border-2 border-red-200 shadow-[0_5px_0_#fecaca] rounded-3xl p-8 text-center">
           <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <i data-lucide="lock" class="w-7 h-7"></i>
           </div>
-          <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran & Pre-Test Sedang Ditutup</h3>
-          <p class="text-sm text-red-700">Pelaksanaan Pre-Test dijalankan serentak sesuai jadwal dari Administrator Master.</p>
+          <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran Calon Siswa Sedang Ditutup</h3>
+          <p class="text-sm text-red-700">Pelaksanaan tes dijalankan serentak sesuai jadwal dari Administrator Master.</p>
           <button type="button" onclick="bukaAksesMasterDariForm()" class="mt-4 px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold inline-flex items-center gap-1.5">
             <i data-lucide="shield-lock" class="w-4 h-4"></i> Buka Akses Master
           </button>
@@ -277,7 +284,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
             <div>
               <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS & URUTAN TES</span>
-              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa & Pre-Tes</h2>
+              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa</h2>
               <p class="text-sm text-slate-600">Tes akan berjalan berurutan untuk 2 mapel: tentukan mapel mana yang dikerjakan lebih dulu.</p>
             </div>
             <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
@@ -318,7 +325,6 @@
               <input type="checkbox" id="s-bimbel-tahap1" class="mt-1 w-4 h-4 text-amber-600 rounded">
               <div class="text-xs sm:text-sm text-slate-800">
                 <span class="font-extrabold">Sudah mengikuti Bimbel Tahap 1</span>
-                <p class="text-xs text-slate-600 mt-0.5">Centang jika sudah pernah mengikuti Bimbel Tahap 1. Peserta yang sudah mengikuti akan ditempatkan sebagai prioritas terakhir untuk rekomendasi bimbel selanjutnya.</p>
               </div>
             </label>
 
@@ -359,17 +365,17 @@
           <div class="bg-sky-50 rounded-2xl p-6 border-2 border-sky-200 space-y-3">
             <div class="grid grid-cols-2 gap-3 text-center">
               <div class="bg-white p-3 rounded-xl border border-sky-200">
-                <div class="text-[11px] font-bold text-slate-500" id="label-skor-1">Mapel 1</div>
-                <div id="hasil-siswa-skor-1" class="font-display text-2xl font-bold text-sky-700">0</div>
+                <div class="text-[11px] font-bold text-slate-500">Matematika</div>
+                <div id="hasil-siswa-skor-mtk" class="font-display text-2xl font-bold text-sky-700">0</div>
               </div>
               <div class="bg-white p-3 rounded-xl border border-sky-200">
-                <div class="text-[11px] font-bold text-slate-500" id="label-skor-2">Mapel 2</div>
-                <div id="hasil-siswa-skor-2" class="font-display text-2xl font-bold text-indigo-700">0</div>
+                <div class="text-[11px] font-bold text-slate-500">Bahasa Indonesia</div>
+                <div id="hasil-siswa-skor-bindo" class="font-display text-2xl font-bold text-indigo-700">0</div>
               </div>
             </div>
             <div>
-              <div class="text-xs font-extrabold text-sky-700 uppercase">Rata-Rata Nilai Pre-Test</div>
-              <div id="hasil-siswa-skor" class="font-display text-5xl font-bold text-sky-600 my-1">0</div>
+              <div class="text-xs font-extrabold text-sky-700 uppercase">Nilai Total</div>
+              <div id="hasil-siswa-skor-total" class="font-display text-5xl font-bold text-sky-600 my-1">0</div>
             </div>
             <div id="hasil-siswa-rekomendasi" class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900"></div>
           </div>
@@ -379,11 +385,11 @@
         </div>
       </section>
 
-      <!-- D. HASIL PENDAFTARAN -->
+      <!-- D. HASIL PENDAFTARAN & REKOMENDASI -->
       <section id="tab-hasil" class="tab-content hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-bold text-slate-900">Hasil Pendaftaran & Rekomendasi Bimbel</h2>
+            <h2 class="text-2xl font-bold text-slate-900">Hasil Pendaftaran & Rekomendasi</h2>
             <p class="text-sm text-slate-600">Ketik atau pilih asal sekolah pada sugesti untuk menampilkan hasil siswa sekolah tersebut.</p>
           </div>
           <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
@@ -432,8 +438,10 @@
                   <th class="p-3.5">NISN</th>
                   <th class="p-3.5">Nama Siswa</th>
                   <th class="p-3.5">Asal Sekolah</th>
-                  <th class="p-3.5">Urutan / Mapel</th>
-                  <th class="p-3.5 text-center">Skor</th>
+                  <th class="p-3.5">Urutan Tes</th>
+                  <th class="p-3.5 text-center">Nilai MTK</th>
+                  <th class="p-3.5 text-center">Nilai B.Indo</th>
+                  <th class="p-3.5 text-center">Nilai Total</th>
                   <th class="p-3.5">Status Rekomendasi</th>
                 </tr>
               </thead>
@@ -506,11 +514,10 @@
         </div>
       </section>
 
-      <!-- E. HASIL TES PENGAJAR -->
+      <!-- E. HASIL TES CALON PENGAJAR -->
       <section id="tab-hasil-pengajar" class="tab-content hidden space-y-6">
         <div>
           <h2 class="text-2xl font-bold text-slate-900">Hasil Tes Calon Pengajar</h2>
-          <p class="text-sm text-slate-600">Hasil seleksi pengajar yang diinput melalui akses Master.</p>
         </div>
 
         <div class="sd-card rounded-3xl overflow-hidden">
@@ -575,14 +582,18 @@
                   <option value="TUTUP">🔴 TUTUP</option>
                 </select>
               </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Tes per Mapel (Menit)</label>
+                <input type="number" id="m-durasi" value="60" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+              </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Tes per Mapel (Menit)</label>
-                  <input type="number" id="m-durasi" value="60" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Batas Nilai Rekomendasi Matematika</label>
+                  <input type="number" id="m-batas-mtk" value="70" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Batas Nilai Rekomendasi</label>
-                  <input type="number" id="m-kkm" value="70" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Batas Nilai Rekomendasi B. Indonesia</label>
+                  <input type="number" id="m-batas-bindo" value="70" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
                 </div>
               </div>
               <div>
@@ -658,7 +669,7 @@
 
 <script>
   // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxh_fRiqa7y4Uo0ZQYO8cRQSg34E-oP511RF1qw0EomyZw4bjkdEN8nvpMJTR1Mt8fh/exec';
+  const GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
 
   const FALLBACK_SEKOLAH = [
     "SD GMIM 54 LAPANGAN", "SD INPRES TONGKEINA", "SD NEGERI 02 MANADO",
@@ -669,16 +680,24 @@
   const TAB_TITLES = {
     'dashboard': 'Dashboard',
     'pengajar': 'Pendaftaran Calon Pengajar',
-    'siswa': 'Pendaftaran Calon Siswa & Pre-Tes',
-    'hasil': 'Hasil Pendaftaran',
+    'siswa': 'Pendaftaran Calon Siswa',
+    'hasil': 'Hasil Pendaftaran & Rekomendasi',
     'rekapan-siswa': 'Rekapan Calon Siswa',
-    'hasil-pengajar': 'Hasil Tes Pengajar',
+    'hasil-pengajar': 'Hasil Tes Calon Pengajar',
     'master': 'Akses Kontrol Master'
   };
 
   let appState = {
     sekolah: [],
-    settings: { status_pendaftaran: 'BUKA', durasi_menit: 60, kkm_rekomendasi: 70, jadwal_info: 'Serentak Kota Manado' },
+    settings: {
+      status_pendaftaran: 'BUKA',
+      durasi_menit: 60,
+      batas_mtk: 70,
+      batas_bindo: 70,
+      kkm_rekomendasi: 70,
+      jadwal_info: 'Serentak Kota Manado'
+    },
+    stats: { pengajar: 0, pengajarBindo: 0, pengajarMtk: 0, siswa: 0 },
     results: { pengajar: [], siswa: [], hasilTesPengajar: [] },
     masterPassword: ''
   };
@@ -711,6 +730,69 @@
       .replace(/"/g, '&quot;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
+  }
+
+  function getBatasMapel() {
+    const fallback = Number(appState.settings.kkm_rekomendasi ?? 70);
+    const batasMtk = Number(appState.settings.batas_mtk ?? fallback);
+    const batasBindo = Number(appState.settings.batas_bindo ?? fallback);
+    return {
+      mtk: Number.isFinite(batasMtk) ? batasMtk : 70,
+      bindo: Number.isFinite(batasBindo) ? batasBindo : 70
+    };
+  }
+
+  function evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, sudahBimbelTahap1) {
+    const batas = getBatasMapel();
+    const mtkNum = Number(nilaiMtk ?? 0);
+    const bindoNum = Number(nilaiBindo ?? 0);
+    const kurangMtk = mtkNum < batas.mtk;
+    const kurangBindo = bindoNum < batas.bindo;
+
+    if (!kurangMtk && !kurangBindo) {
+      return { isRekom: false, label: 'Tuntas' };
+    }
+
+    const mapelKurang = [];
+    if (kurangMtk) mapelKurang.push('Matematika');
+    if (kurangBindo) mapelKurang.push('B. Indonesia');
+
+    const prioritasNote = sudahBimbelTahap1 ? ' - Prioritas Terakhir (Tahap 1)' : '';
+    return {
+      isRekom: true,
+      label: `DIREKOMENDASIKAN IKUT BIMBEL (${mapelKurang.join(' & ')})${prioritasNote}`
+    };
+  }
+
+  function ekstrakNilaiSiswa(item) {
+    const hasMtk = item.skor_mapel_1 !== undefined || item.nilai_mtk !== undefined || item.mtk !== undefined;
+    const hasBindo = item.skor_mapel_2 !== undefined || item.nilai_bindo !== undefined || item.bindo !== undefined;
+
+    let mtk = 0;
+    let bindo = 0;
+
+    if (hasMtk || hasBindo) {
+      if (Array.isArray(item.urutan_mapel) && item.urutan_mapel.length === 2) {
+        const s1 = Number(item.skor_mapel_1 ?? 0);
+        const s2 = Number(item.skor_mapel_2 ?? 0);
+        mtk = item.urutan_mapel[0] === 'Matematika' ? s1 : s2;
+        bindo = item.urutan_mapel[0] === 'Bahasa Indonesia' ? s1 : s2;
+      } else {
+        mtk = Number(item.nilai_mtk ?? item.mtk ?? item.skor_mapel_1 ?? item.skor ?? 0);
+        bindo = Number(item.nilai_bindo ?? item.bindo ?? item.skor_mapel_2 ?? item.skor ?? 0);
+      }
+    } else {
+      const tunggal = Number(item.skor ?? 0);
+      mtk = tunggal;
+      bindo = tunggal;
+    }
+
+    const total = Number(item.nilai_total ?? (mtk + bindo));
+    return {
+      mtk: Number.isFinite(mtk) ? mtk : 0,
+      bindo: Number.isFinite(bindo) ? bindo : 0,
+      total: Number.isFinite(total) ? total : 0
+    };
   }
 
   // =========================================================================
@@ -759,7 +841,6 @@
     const cfg = AC_CONFIGS.find(c => c.id === acId);
     if (!cfg) return;
     const inputEl = document.getElementById(cfg.inputId);
-    // Gulir agar input & sugesti berada di area atas layar saat keyboard mobile terbuka
     if (window.innerWidth < 1024 && inputEl) {
       setTimeout(() => inputEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     }
@@ -878,6 +959,7 @@
     lucide.createIcons();
     renderAutocompleteComponents();
     populateSekolahSelects([]);
+    updateDashboardUI();
     initApp();
   });
 
@@ -925,8 +1007,12 @@
       if (data.status === 'success') {
         populateSekolahSelects(data.sekolah || []);
         appState.settings = Object.assign(appState.settings, data.settings || {});
-        document.getElementById('stat-pengajar').innerText = data.stats.pengajar;
-        document.getElementById('stat-siswa').innerText = data.stats.siswa;
+        if (data.stats) {
+          appState.stats.pengajar = Number(data.stats.pengajar ?? 0);
+          appState.stats.siswa = Number(data.stats.siswa ?? 0);
+          appState.stats.pengajarBindo = Number(data.stats.pengajar_bindo ?? data.stats.pengajarBindo ?? 0);
+          appState.stats.pengajarMtk = Number(data.stats.pengajar_mtk ?? data.stats.pengajarMtk ?? 0);
+        }
         updateDashboardUI();
       }
     } catch (e) {
@@ -941,6 +1027,16 @@
       ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> PENDAFTARAN BUKA`
       : `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> PENDAFTARAN TUTUP`;
 
+    let bindoCount = appState.stats.pengajarBindo;
+    let mtkCount = appState.stats.pengajarMtk;
+    if ((appState.results.pengajar || []).length > 0) {
+      bindoCount = appState.results.pengajar.filter(p => String(p.mapel).toLowerCase().includes('indonesia')).length;
+      mtkCount = appState.results.pengajar.filter(p => String(p.mapel).toLowerCase().includes('matematika')).length;
+    }
+
+    document.getElementById('stat-pengajar-bindo').innerText = isGasConfigured() ? bindoCount : '-';
+    document.getElementById('stat-pengajar-mtk').innerText = isGasConfigured() ? mtkCount : '-';
+    document.getElementById('stat-siswa').innerText = isGasConfigured() ? appState.stats.siswa : '-';
     document.getElementById('stat-durasi').innerText = `${appState.settings.durasi_menit || 60} Menit`;
     document.getElementById('stat-jadwal').innerText = appState.settings.jadwal_info || 'Serentak Kota Manado';
 
@@ -954,7 +1050,7 @@
   }
 
   // =========================================================================
-  // PENDAFTARAN CALON PENGAJAR (NIK WAJIB, NIP WAJIB '-' ATAU '0' JIKA KOSONG)
+  // PENDAFTARAN CALON PENGAJAR
   // =========================================================================
   async function submitPengajar(e) {
     e.preventDefault();
@@ -1000,7 +1096,7 @@
   }
 
   // =========================================================================
-  // PENDAFTARAN CALON SISWA & PRE-TEST BERURUTAN 2 MAPEL
+  // PENDAFTARAN CALON SISWA & TES BERURUTAN 2 MAPEL
   // =========================================================================
   function sinkronUrutanMapel() {
     const m1 = document.getElementById('s-mapel-1').value;
@@ -1140,9 +1236,12 @@
     btn.disabled = true;
     btn.innerText = 'Mengirim Nilai...';
 
-    const skor1 = currentSiswa.hasilSesi[0].skor;
-    const skor2 = currentSiswa.hasilSesi[1].skor;
-    const skorRata = Math.round((skor1 + skor2) / 2);
+    const s1 = currentSiswa.hasilSesi[0];
+    const s2 = currentSiswa.hasilSesi[1];
+    const nilaiMtk = s1.mapel === 'Matematika' ? s1.skor : s2.skor;
+    const nilaiBindo = s1.mapel === 'Bahasa Indonesia' ? s1.skor : s2.skor;
+    const nilaiTotal = nilaiMtk + nilaiBindo;
+    const evaluasi = evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, currentSiswa.sudahBimbelTahap1);
 
     try {
       const data = await postToGAS({
@@ -1150,12 +1249,16 @@
         nama: currentSiswa.nama,
         nisn: currentSiswa.nisn,
         sekolah: currentSiswa.sekolah,
-        mapel: `${currentSiswa.urutanMapel[0]} -> ${currentSiswa.urutanMapel[1]}`,
+        mapel: `${s1.mapel} -> ${s2.mapel}`,
         urutan_mapel: currentSiswa.urutanMapel,
-        skor: skorRata,
-        skor_mapel_1: skor1,
-        skor_mapel_2: skor2,
+        nilai_mtk: nilaiMtk,
+        nilai_bindo: nilaiBindo,
+        nilai_total: nilaiTotal,
+        skor: Math.round(nilaiTotal / 2),
+        skor_mapel_1: s1.skor,
+        skor_mapel_2: s2.skor,
         sudah_bimbel_tahap_1: currentSiswa.sudahBimbelTahap1,
+        rekomendasi: evaluasi.label,
         jawaban: currentSiswa.jawabanSemua
       });
 
@@ -1169,16 +1272,10 @@
       document.getElementById('siswa-step-2').classList.add('hidden');
       document.getElementById('siswa-step-3').classList.remove('hidden');
       document.getElementById('hasil-siswa-nama').innerText = `${currentSiswa.nama} (NISN: ${currentSiswa.nisn}) — ${currentSiswa.sekolah}`;
-      document.getElementById('label-skor-1').innerText = `1. ${currentSiswa.urutanMapel[0]}`;
-      document.getElementById('label-skor-2').innerText = `2. ${currentSiswa.urutanMapel[1]}`;
-      document.getElementById('hasil-siswa-skor-1').innerText = skor1;
-      document.getElementById('hasil-siswa-skor-2').innerText = skor2;
-      document.getElementById('hasil-siswa-skor').innerText = skorRata;
-
-      const rekText = data.rekomendasi || (skorRata < Number(appState.settings.kkm_rekomendasi || 70)
-        ? (currentSiswa.sudahBimbelTahap1 ? 'DIREKOMENDASIKAN IKUT BIMBEL (Prioritas Terakhir - Sudah Tahap 1)' : 'DIREKOMENDASIKAN IKUT BIMBEL')
-        : 'Tuntas');
-      document.getElementById('hasil-siswa-rekomendasi').innerText = rekText;
+      document.getElementById('hasil-siswa-skor-mtk').innerText = nilaiMtk;
+      document.getElementById('hasil-siswa-skor-bindo').innerText = nilaiBindo;
+      document.getElementById('hasil-siswa-skor-total').innerText = nilaiTotal;
+      document.getElementById('hasil-siswa-rekomendasi').innerText = evaluasi.label;
       initApp();
     } catch (err) {
       alert('Gagal mengirim nilai: ' + err.message);
@@ -1195,7 +1292,7 @@
   }
 
   // =========================================================================
-  // HASIL PENDAFTARAN, FILTER SUGESTI SEKOLAH & REKAPAN SISWA
+  // HASIL PENDAFTARAN & REKOMENDASI, FILTER SUGESTI SEKOLAH & REKAPAN SISWA
   // =========================================================================
   async function loadResults(forceRefresh = false) {
     if (!isGasConfigured()) return;
@@ -1205,6 +1302,10 @@
       const data = await res.json();
       if (data.status === 'success') {
         appState.results = data;
+        if (data.settings) {
+          appState.settings = Object.assign(appState.settings, data.settings);
+        }
+        updateDashboardUI();
         renderTabelSiswa();
         renderTabelPengajar();
         renderTabelTesPengajar();
@@ -1256,33 +1357,39 @@
     wrapper.classList.remove('hidden');
 
     const statusFilter = document.getElementById('filter-siswa-status').value;
-    const list = (appState.results.siswa || []).filter(item => {
-      if (item.sekolah !== selectedSekolah) return false;
-      const isRekom = String(item.rekomendasi).includes('DIREKOMENDASIKAN');
-      if (statusFilter === 'REKOMENDASI') return isRekom;
-      if (statusFilter === 'TUNTAS') return !isRekom;
-      return true;
-    });
+    const list = (appState.results.siswa || [])
+      .filter(item => item.sekolah === selectedSekolah)
+      .map(item => {
+        const nilai = ekstrakNilaiSiswa(item);
+        const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1));
+        return { ...item, nilai, evaluasi };
+      })
+      .filter(row => {
+        if (statusFilter === 'REKOMENDASI') return row.evaluasi.isRekom;
+        if (statusFilter === 'TUNTAS') return !row.evaluasi.isRekom;
+        return true;
+      });
 
     const tbody = document.getElementById('tbody-hasil-siswa');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data siswa untuk filter ini di sekolah tersebut.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">Belum ada data siswa untuk filter ini di sekolah tersebut.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map((s, idx) => {
-      const isRekom = String(s.rekomendasi).includes('DIREKOMENDASIKAN');
-      const badge = isRekom
-        ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">⭐ ${escapeHtml(s.rekomendasi)}</span>`
-        : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ ${escapeHtml(s.rekomendasi)}</span>`;
+      const badge = s.evaluasi.isRekom
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">⭐ ${escapeHtml(s.evaluasi.label)}</span>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ ${escapeHtml(s.evaluasi.label)}</span>`;
       return `
         <tr class="hover:bg-sky-50/50">
           <td class="p-3.5 text-slate-500">${idx + 1}</td>
           <td class="p-3.5 font-mono text-xs text-slate-600">${escapeHtml(s.nisn || '-')}</td>
           <td class="p-3.5 font-bold text-slate-900">${escapeHtml(s.nama)}</td>
           <td class="p-3.5 text-slate-600">${escapeHtml(s.sekolah)}</td>
-          <td class="p-3.5 text-slate-600">${escapeHtml(s.mapel)}</td>
-          <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${escapeHtml(s.skor)}</td>
+          <td class="p-3.5 text-slate-600 text-xs">${escapeHtml(s.mapel || '-')}</td>
+          <td class="p-3.5 text-center font-display font-bold text-sky-700">${s.nilai.mtk}</td>
+          <td class="p-3.5 text-center font-display font-bold text-indigo-700">${s.nilai.bindo}</td>
+          <td class="p-3.5 text-center font-display font-bold text-slate-900 text-base">${s.nilai.total}</td>
           <td class="p-3.5">${badge}</td>
         </tr>
       `;
@@ -1301,7 +1408,9 @@
         mapRekap[sek] = { sekolah: sek, pendaftar: 0, rekomendasi: 0 };
       }
       mapRekap[sek].pendaftar += 1;
-      if (String(item.rekomendasi).includes('DIREKOMENDASIKAN')) {
+      const nilai = ekstrakNilaiSiswa(item);
+      const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1));
+      if (evaluasi.isRekom) {
         mapRekap[sek].rekomendasi += 1;
       }
     });
@@ -1395,8 +1504,12 @@
     const list = appState.results.siswa || [];
     triggerCSVDownload(
       'data_calon_siswa_bimbel_manado.csv',
-      ['No', 'NISN', 'Nama Siswa', 'Asal Sekolah', 'Urutan / Mapel', 'Skor', 'Status Rekomendasi'],
-      list.map((s, i) => [i + 1, s.nisn || '', s.nama, s.sekolah, s.mapel, s.skor, s.rekomendasi])
+      ['No', 'NISN', 'Nama Siswa', 'Asal Sekolah', 'Urutan Tes', 'Nilai MTK', 'Nilai B.Indo', 'Nilai Total', 'Status Rekomendasi'],
+      list.map((s, i) => {
+        const nilai = ekstrakNilaiSiswa(s);
+        const evalRes = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(s.sudah_bimbel_tahap_1));
+        return [i + 1, s.nisn || '', s.nama, s.sekolah, s.mapel || '', nilai.mtk, nilai.bindo, nilai.total, evalRes.label];
+      })
     );
   }
 
@@ -1441,11 +1554,13 @@
       const data = await postToGAS({ action: 'verify_master', password: pwd });
       if (data.status === 'success') {
         appState.masterPassword = pwd;
+        const batas = getBatasMapel();
         document.getElementById('master-login-box').classList.add('hidden');
         document.getElementById('master-panel').classList.remove('hidden');
         document.getElementById('m-status').value = appState.settings.status_pendaftaran || 'BUKA';
         document.getElementById('m-durasi').value = appState.settings.durasi_menit || 60;
-        document.getElementById('m-kkm').value = appState.settings.kkm_rekomendasi || 70;
+        document.getElementById('m-batas-mtk').value = batas.mtk;
+        document.getElementById('m-batas-bindo').value = batas.bindo;
         document.getElementById('m-jadwal').value = appState.settings.jadwal_info || '';
         loadResults(false);
       } else {
@@ -1471,17 +1586,26 @@
     btn.disabled = true;
     btn.innerText = 'Menyimpan...';
 
+    const batasMtk = Number(document.getElementById('m-batas-mtk').value || 70);
+    const batasBindo = Number(document.getElementById('m-batas-bindo').value || 70);
+
     try {
       const data = await postToGAS({
         action: 'update_settings',
         password: appState.masterPassword,
         status_pendaftaran: document.getElementById('m-status').value,
         durasi_menit: document.getElementById('m-durasi').value,
-        kkm_rekomendasi: document.getElementById('m-kkm').value,
+        batas_mtk: batasMtk,
+        batas_bindo: batasBindo,
+        kkm_rekomendasi: Math.round((batasMtk + batasBindo) / 2),
         jadwal_info: document.getElementById('m-jadwal').value
       });
-      alert(data.message);
+      appState.settings.batas_mtk = batasMtk;
+      appState.settings.batas_bindo = batasBindo;
+      alert(data.message || 'Pengaturan tersimpan.');
       initApp();
+      renderTabelSiswa();
+      renderRekapanSiswa();
     } catch (err) {
       alert('Gagal menyimpan pengaturan: ' + err.message);
     } finally {
