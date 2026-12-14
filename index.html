@@ -285,7 +285,15 @@
 
       <!-- B. PENDAFTARAN CALON PENGAJAR -->
       <section id="tab-pengajar" class="tab-content hidden max-w-2xl">
-        <div class="sd-card rounded-3xl p-6 sm:p-8 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
+        <div id="pengajar-closed-alert" class="hidden max-w-xl bg-red-50 border-2 border-red-200 shadow-[0_5px_0_#fecaca] rounded-3xl p-8 text-center">
+          <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="lock" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran Calon Pengajar Sedang Ditutup</h3>
+          <p class="text-sm text-red-700">Pendaftaran calon pengajar sedang ditutup oleh Administrator Master.</p>
+        </div>
+
+        <div id="pengajar-form-card" class="sd-card rounded-3xl p-6 sm:p-8 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
           <div class="mb-6">
             <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
             <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
@@ -631,9 +639,43 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- KARTU 1: PENGATURAN PENDAFTARAN CALON PENGAJAR -->
+            <div class="sd-card rounded-3xl p-6 space-y-4 border-emerald-200 shadow-[0_5px_0_#bbf7d0] flex flex-col justify-between">
+              <div class="space-y-4">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                  <i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i> Pengaturan Pendaftaran Calon Pengajar
+                </h3>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Buka / Tutup Pendaftaran Pengajar</label>
+                  <select id="m-status-pengajar" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-bold bg-white">
+                    <option value="BUKA">🟢 BUKA</option>
+                    <option value="TUTUP">🔴 TUTUP</option>
+                  </select>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/80 border-2 border-emerald-200 space-y-2">
+                  <label class="block text-xs font-extrabold text-emerald-950">Mapel Aktif Pendaftaran Pengajar</label>
+                  <p class="text-[11px] text-slate-600 leading-snug">Tentukan mata pelajaran yang dapat dipilih oleh calon pengajar saat mendaftar.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                      <input type="checkbox" id="m-pengajar-mapel-mtk" checked onchange="onMasterMapelToggleChange('pengajar')" class="w-4 h-4 text-emerald-600 rounded">
+                      <span class="text-xs font-extrabold text-slate-800">🔢 Matematika</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-emerald-400 transition">
+                      <input type="checkbox" id="m-pengajar-mapel-bindo" checked onchange="onMasterMapelToggleChange('pengajar')" class="w-4 h-4 text-emerald-600 rounded">
+                      <span class="text-xs font-extrabold text-slate-800">📖 Bahasa Indonesia</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <button onclick="saveMasterPengajarSettings()" id="btn-save-pengajar-settings" class="sd-btn-leaf w-full font-extrabold py-3 rounded-2xl text-sm transition">
+                Simpan Pengaturan Pengajar
+              </button>
+            </div>
+
+            <!-- KARTU 2: PENGATURAN PENDAFTARAN CALON SISWA -->
             <div class="sd-card rounded-3xl p-6 space-y-4 border-sky-200 shadow-[0_5px_0_#bae6fd]">
               <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-                <i data-lucide="sliders" class="w-5 h-5 text-sky-600"></i> Pengaturan Pendaftaran Serentak
+                <i data-lucide="graduation-cap" class="w-5 h-5 text-sky-600"></i> Pengaturan Pendaftaran Calon Siswa
               </h3>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Buka / Tutup Pendaftaran Siswa</label>
@@ -643,15 +685,15 @@
                 </select>
               </div>
               <div class="p-3.5 rounded-2xl bg-sky-50/80 border-2 border-sky-200 space-y-2">
-                <label class="block text-xs font-extrabold text-sky-950">Mapel Aktif (Pendaftaran Pengajar & Tes Siswa)</label>
-                <p class="text-[11px] text-slate-600 leading-snug">Jika hanya 1 mapel aktif: calon pengajar hanya dapat memilih mapel tersebut, dan siswa hanya mengikuti 1 sesi tes mapel aktif.</p>
+                <label class="block text-xs font-extrabold text-sky-950">Mapel Aktif Tes Calon Siswa</label>
+                <p class="text-[11px] text-slate-600 leading-snug">Tentukan mata pelajaran tes yang tersedia bagi calon siswa.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-sky-400 transition">
-                    <input type="checkbox" id="m-mapel-mtk" checked onchange="onMasterMapelToggleChange()" class="w-4 h-4 text-sky-600 rounded">
+                    <input type="checkbox" id="m-siswa-mapel-mtk" checked onchange="onMasterMapelToggleChange('siswa')" class="w-4 h-4 text-sky-600 rounded">
                     <span class="text-xs font-extrabold text-slate-800">🔢 Matematika</span>
                   </label>
                   <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-sky-400 transition">
-                    <input type="checkbox" id="m-mapel-bindo" checked onchange="onMasterMapelToggleChange()" class="w-4 h-4 text-sky-600 rounded">
+                    <input type="checkbox" id="m-siswa-mapel-bindo" checked onchange="onMasterMapelToggleChange('siswa')" class="w-4 h-4 text-sky-600 rounded">
                     <span class="text-xs font-extrabold text-slate-800">📖 Bahasa Indonesia</span>
                   </label>
                 </div>
@@ -674,10 +716,13 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Pelaksanaan Serentak</label>
                 <input type="text" id="m-jadwal" placeholder="Contoh: Sesi 1 - 09.00 WITA" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
               </div>
-              <button onclick="saveMasterSettings()" id="btn-save-settings" class="sd-btn-primary w-full font-extrabold py-3 rounded-2xl text-sm transition">
-                Simpan Pengaturan Serentak
+              <button onclick="saveMasterSiswaSettings()" id="btn-save-settings" class="sd-btn-primary w-full font-extrabold py-3 rounded-2xl text-sm transition">
+                Simpan Pengaturan Siswa
               </button>
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6">
 
             <div class="sd-card rounded-3xl p-6 space-y-4 border-emerald-200 shadow-[0_5px_0_#bbf7d0]">
               <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -779,12 +824,15 @@
     sekolah: [],
     settings: {
       status_pendaftaran: 'BUKA',
+      status_pendaftaran_pengajar: 'BUKA',
       durasi_menit: 60,
       batas_mtk: 70,
       batas_bindo: 70,
       kkm_rekomendasi: 70,
       jadwal_info: 'Serentak Kota Manado',
-      mapel_aktif: ['Matematika', 'Bahasa Indonesia']
+      mapel_aktif: ['Matematika', 'Bahasa Indonesia'],
+      mapel_aktif_pengajar: ['Matematika', 'Bahasa Indonesia'],
+      mapel_aktif_siswa: ['Matematika', 'Bahasa Indonesia']
     },
     stats: { pengajar: 0, pengajarBindo: 0, pengajarMtk: 0, siswa: 0 },
     results: { pengajar: [], siswa: [], hasilTesPengajar: [] },
@@ -1031,20 +1079,29 @@
     return unique.length > 0 ? unique : [...ALL_MAPEL];
   }
 
+  function getActiveMapelPengajar() {
+    const raw = appState.settings.mapel_aktif_pengajar ?? appState.settings.mapel_aktif;
+    return normalizeActiveMapel(raw);
+  }
+
+  function getActiveMapelSiswa() {
+    const raw = appState.settings.mapel_aktif_siswa ?? appState.settings.mapel_aktif;
+    return normalizeActiveMapel(raw);
+  }
+
   function getActiveMapelList() {
-    return normalizeActiveMapel(appState.settings.mapel_aktif);
+    return getActiveMapelSiswa();
   }
 
   function syncActiveMapelUI() {
-    const active = getActiveMapelList();
-    const isSingle = active.length === 1;
-
     // 1. Sinkronkan dropdown Mata Pelajaran Calon Pengajar
+    const activePengajar = getActiveMapelPengajar();
+    const isSinglePengajar = activePengajar.length === 1;
     const pSelect = document.getElementById('p-mapel');
     if (pSelect) {
       const prevVal = pSelect.value;
-      if (isSingle) {
-        const onlyMapel = active[0];
+      if (isSinglePengajar) {
+        const onlyMapel = activePengajar[0];
         pSelect.innerHTML = `<option value="${escapeHtml(onlyMapel)}">${escapeHtml(onlyMapel)}</option>`;
         pSelect.value = onlyMapel;
       } else {
@@ -1053,17 +1110,19 @@
           <option value="Matematika">Matematika</option>
           <option value="Bahasa Indonesia">Bahasa Indonesia</option>
         `;
-        if (active.includes(prevVal)) pSelect.value = prevVal;
+        if (activePengajar.includes(prevVal)) pSelect.value = prevVal;
       }
     }
 
-    // 2. Sinkronkan pilihan mata pelajaran tes Calon Siswa (memilih mapel, tidak berurutan)
+    // 2. Sinkronkan pilihan mata pelajaran tes Calon Siswa
+    const activeSiswa = getActiveMapelSiswa();
+    const isSingleSiswa = activeSiswa.length === 1;
     const sMapel1 = document.getElementById('s-mapel-1');
     const sMapelInfo = document.getElementById('siswa-mapel-info');
     if (sMapel1) {
       const prevVal = sMapel1.value;
-      if (isSingle) {
-        const onlyMapel = active[0];
+      if (isSingleSiswa) {
+        const onlyMapel = activeSiswa[0];
         const label = onlyMapel === 'Matematika' ? '🔢 Matematika' : '📖 Bahasa Indonesia';
         sMapel1.innerHTML = `<option value="${escapeHtml(onlyMapel)}">${label}</option>`;
         sMapel1.value = onlyMapel;
@@ -1074,18 +1133,19 @@
           <option value="Matematika">🔢 Matematika</option>
           <option value="Bahasa Indonesia">📖 Bahasa Indonesia</option>
         `;
-        sMapel1.value = active.includes(prevVal) ? prevVal : '';
+        sMapel1.value = activeSiswa.includes(prevVal) ? prevVal : '';
         if (sMapelInfo) sMapelInfo.innerText = 'Pilih mata pelajaran tes yang akan dikerjakan.';
       }
     }
   }
 
-  function onMasterMapelToggleChange() {
-    const mtkChecked = document.getElementById('m-mapel-mtk')?.checked;
-    const bindoChecked = document.getElementById('m-mapel-bindo')?.checked;
-    if (!mtkChecked && !bindoChecked) {
+  function onMasterMapelToggleChange(role = 'siswa') {
+    const prefix = role === 'pengajar' ? 'm-pengajar-mapel' : 'm-siswa-mapel';
+    const mtkEl = document.getElementById(`${prefix}-mtk`);
+    const bindoEl = document.getElementById(`${prefix}-bindo`);
+    if (!mtkEl?.checked && !bindoEl?.checked) {
       showToast('Minimal 1 mata pelajaran harus tetap aktif.', 'warning');
-      if (document.getElementById('m-mapel-mtk')) document.getElementById('m-mapel-mtk').checked = true;
+      if (mtkEl) mtkEl.checked = true;
     }
   }
 
@@ -1379,8 +1439,15 @@
       if (data.status === 'success') {
         populateSekolahSelects(data.sekolah || []);
         const rawMapelAktif = (data.settings && (data.settings.mapel_aktif ?? data.settings.mapelAktif ?? data.mapel_aktif)) ?? appState.settings.mapel_aktif;
+        const rawMapelPengajar = (data.settings && (data.settings.mapel_aktif_pengajar ?? data.settings.mapelAktifPengajar)) ?? rawMapelAktif;
+        const rawMapelSiswa = (data.settings && (data.settings.mapel_aktif_siswa ?? data.settings.mapelAktifSiswa)) ?? rawMapelAktif;
         appState.settings = Object.assign(appState.settings, data.settings || {});
         appState.settings.mapel_aktif = normalizeActiveMapel(rawMapelAktif);
+        appState.settings.mapel_aktif_pengajar = normalizeActiveMapel(rawMapelPengajar);
+        appState.settings.mapel_aktif_siswa = normalizeActiveMapel(rawMapelSiswa);
+        if (!appState.settings.status_pendaftaran_pengajar) {
+          appState.settings.status_pendaftaran_pengajar = appState.settings.status_pendaftaran || 'BUKA';
+        }
         if (data.stats) {
           appState.stats.pengajar = Number(data.stats.pengajar ?? 0);
           appState.stats.siswa = Number(data.stats.siswa ?? 0);
@@ -1396,10 +1463,15 @@
 
   function updateDashboardUI() {
     const isOpen = appState.settings.status_pendaftaran === 'BUKA';
+    const isPengajarOpen = (appState.settings.status_pendaftaran_pengajar || 'BUKA') === 'BUKA';
     const badge = document.getElementById('badge-status-pendaftaran');
-    badge.innerHTML = isOpen
-      ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> PENDAFTARAN BUKA`
-      : `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> PENDAFTARAN TUTUP`;
+    if (isOpen && isPengajarOpen) {
+      badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> PENDAFTARAN BUKA`;
+    } else if (!isOpen && !isPengajarOpen) {
+      badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> PENDAFTARAN TUTUP`;
+    } else {
+      badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> SISWA: ${isOpen ? 'BUKA' : 'TUTUP'} • PENGAJAR: ${isPengajarOpen ? 'BUKA' : 'TUTUP'}`;
+    }
 
     let bindoCount = appState.stats.pengajarBindo;
     let mtkCount = appState.stats.pengajarMtk;
@@ -1430,6 +1502,13 @@
       document.getElementById('siswa-closed-alert').classList.add('hidden');
       if (!currentSiswa) document.getElementById('siswa-step-1').classList.remove('hidden');
     }
+
+    const pengajarAlert = document.getElementById('pengajar-closed-alert');
+    const pengajarCard = document.getElementById('pengajar-form-card');
+    if (pengajarAlert && pengajarCard) {
+      pengajarAlert.classList.toggle('hidden', isPengajarOpen);
+      pengajarCard.classList.toggle('hidden', !isPengajarOpen);
+    }
   }
 
   // =========================================================================
@@ -1444,7 +1523,10 @@
     if (!sekolah) {
       return showPopup('Silakan ketik dan pilih Asal Sekolah dari daftar sugesti!', 'warning');
     }
-    const activeMapel = getActiveMapelList();
+    if ((appState.settings.status_pendaftaran_pengajar || 'BUKA') !== 'BUKA') {
+      return showPopup('Pendaftaran Calon Pengajar sedang ditutup oleh Administrator Master.', 'error');
+    }
+    const activeMapel = getActiveMapelPengajar();
     if (!mapel || !activeMapel.includes(mapel)) {
       return showPopup(`Mata pelajaran yang tersedia saat ini: ${activeMapel.join(' / ')}.`, 'warning');
     }
@@ -1989,10 +2071,14 @@
         const batas = getBatasMapel();
         document.getElementById('master-login-box').classList.add('hidden');
         document.getElementById('master-panel').classList.remove('hidden');
-        const activeMapel = getActiveMapelList();
+        const activeMapelPengajar = getActiveMapelPengajar();
+        const activeMapelSiswa = getActiveMapelSiswa();
+        document.getElementById('m-status-pengajar').value = appState.settings.status_pendaftaran_pengajar || 'BUKA';
+        document.getElementById('m-pengajar-mapel-mtk').checked = activeMapelPengajar.includes('Matematika');
+        document.getElementById('m-pengajar-mapel-bindo').checked = activeMapelPengajar.includes('Bahasa Indonesia');
         document.getElementById('m-status').value = appState.settings.status_pendaftaran || 'BUKA';
-        document.getElementById('m-mapel-mtk').checked = activeMapel.includes('Matematika');
-        document.getElementById('m-mapel-bindo').checked = activeMapel.includes('Bahasa Indonesia');
+        document.getElementById('m-siswa-mapel-mtk').checked = activeMapelSiswa.includes('Matematika');
+        document.getElementById('m-siswa-mapel-bindo').checked = activeMapelSiswa.includes('Bahasa Indonesia');
         document.getElementById('m-durasi').value = appState.settings.durasi_menit || 60;
         document.getElementById('m-batas-mtk').value = batas.mtk;
         document.getElementById('m-batas-bindo').value = batas.bindo;
@@ -2018,47 +2104,90 @@
     showToast('Anda telah keluar dari Mode Master.', 'info');
   }
 
-  async function saveMasterSettings() {
-    const btn = document.getElementById('btn-save-settings');
-    btn.disabled = true;
-    btn.innerText = 'Menyimpan...';
-
+  function buildMasterSettingsPayload() {
     const batasMtk = Number(document.getElementById('m-batas-mtk').value || 70);
     const batasBindo = Number(document.getElementById('m-batas-bindo').value || 70);
-    const selectedMapel = [];
-    if (document.getElementById('m-mapel-mtk').checked) selectedMapel.push('Matematika');
-    if (document.getElementById('m-mapel-bindo').checked) selectedMapel.push('Bahasa Indonesia');
-    if (selectedMapel.length === 0) {
-      btn.disabled = false;
-      btn.innerText = 'Simpan Pengaturan Serentak';
-      return showPopup('Pilih minimal 1 mata pelajaran aktif!', 'warning');
+
+    const selectedMapelPengajar = [];
+    if (document.getElementById('m-pengajar-mapel-mtk').checked) selectedMapelPengajar.push('Matematika');
+    if (document.getElementById('m-pengajar-mapel-bindo').checked) selectedMapelPengajar.push('Bahasa Indonesia');
+
+    const selectedMapelSiswa = [];
+    if (document.getElementById('m-siswa-mapel-mtk').checked) selectedMapelSiswa.push('Matematika');
+    if (document.getElementById('m-siswa-mapel-bindo').checked) selectedMapelSiswa.push('Bahasa Indonesia');
+
+    return {
+      status_pendaftaran_pengajar: document.getElementById('m-status-pengajar').value,
+      mapel_aktif_pengajar: selectedMapelPengajar,
+      status_pendaftaran: document.getElementById('m-status').value,
+      mapel_aktif_siswa: selectedMapelSiswa,
+      mapel_aktif: selectedMapelSiswa,
+      durasi_menit: document.getElementById('m-durasi').value,
+      batas_mtk: batasMtk,
+      batas_bindo: batasBindo,
+      kkm_rekomendasi: Math.round((batasMtk + batasBindo) / 2),
+      jadwal_info: document.getElementById('m-jadwal').value
+    };
+  }
+
+  async function saveMasterPengajarSettings() {
+    const btn = document.getElementById('btn-save-pengajar-settings');
+    const payload = buildMasterSettingsPayload();
+    if (payload.mapel_aktif_pengajar.length === 0) {
+      return showPopup('Pilih minimal 1 mata pelajaran aktif untuk Calon Pengajar!', 'warning');
     }
 
+    btn.disabled = true;
+    btn.innerText = 'Menyimpan...';
     try {
       const data = await postToGAS({
         action: 'update_settings',
         password: appState.masterPassword,
-        status_pendaftaran: document.getElementById('m-status').value,
-        mapel_aktif: selectedMapel,
-        durasi_menit: document.getElementById('m-durasi').value,
-        batas_mtk: batasMtk,
-        batas_bindo: batasBindo,
-        kkm_rekomendasi: Math.round((batasMtk + batasBindo) / 2),
-        jadwal_info: document.getElementById('m-jadwal').value
+        ...payload
       });
-      appState.settings.mapel_aktif = selectedMapel;
-      appState.settings.batas_mtk = batasMtk;
-      appState.settings.batas_bindo = batasBindo;
-      syncActiveMapelUI();
-      await showPopup(data.message || 'Pengaturan tersimpan.', 'success');
+      appState.settings.status_pendaftaran_pengajar = payload.status_pendaftaran_pengajar;
+      appState.settings.mapel_aktif_pengajar = payload.mapel_aktif_pengajar;
+      updateDashboardUI();
+      await showPopup(data.message || 'Pengaturan Pendaftaran Calon Pengajar tersimpan.', 'success');
+      initApp();
+    } catch (err) {
+      await showPopup('Gagal menyimpan pengaturan pengajar: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Simpan Pengaturan Pengajar';
+    }
+  }
+
+  async function saveMasterSiswaSettings() {
+    const btn = document.getElementById('btn-save-settings');
+    const payload = buildMasterSettingsPayload();
+    if (payload.mapel_aktif_siswa.length === 0) {
+      return showPopup('Pilih minimal 1 mata pelajaran aktif untuk Calon Siswa!', 'warning');
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Menyimpan...';
+    try {
+      const data = await postToGAS({
+        action: 'update_settings',
+        password: appState.masterPassword,
+        ...payload
+      });
+      appState.settings.status_pendaftaran = payload.status_pendaftaran;
+      appState.settings.mapel_aktif_siswa = payload.mapel_aktif_siswa;
+      appState.settings.mapel_aktif = payload.mapel_aktif_siswa;
+      appState.settings.batas_mtk = payload.batas_mtk;
+      appState.settings.batas_bindo = payload.batas_bindo;
+      updateDashboardUI();
+      await showPopup(data.message || 'Pengaturan Pendaftaran Calon Siswa tersimpan.', 'success');
       initApp();
       renderTabelSiswa();
       renderRekapanSiswa();
     } catch (err) {
-      await showPopup('Gagal menyimpan pengaturan: ' + err.message, 'error');
+      await showPopup('Gagal menyimpan pengaturan siswa: ' + err.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.innerText = 'Simpan Pengaturan Serentak';
+      btn.innerText = 'Simpan Pengaturan Siswa';
     }
   }
 
