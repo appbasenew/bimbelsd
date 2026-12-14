@@ -65,7 +65,7 @@
   <!-- SIDEBAR MENU -->
   <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r-2 border-sky-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
     <div class="p-5 space-y-6 overflow-y-auto">
-      <!-- BRAND SEKOLAH DASAR -->
+      <!-- BRAND -->
       <div class="flex items-center justify-between gap-3 pb-4 border-b-2 border-amber-200">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-amber-400 border-2 border-amber-500 text-slate-900 flex items-center justify-center font-display font-bold text-xl shadow-[0_3px_0_#d97706] shrink-0">
@@ -103,6 +103,11 @@
         <button onclick="selectTab('hasil')" id="nav-hasil" class="nav-btn text-slate-700 hover:bg-emerald-50 border-2 border-transparent hover:border-emerald-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
           <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 text-sky-600"></i>
           <span>Hasil Pendaftaran</span>
+        </button>
+
+        <button onclick="selectTab('rekapan-siswa')" id="nav-rekapan-siswa" class="nav-btn text-slate-700 hover:bg-indigo-50 border-2 border-transparent hover:border-indigo-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0 text-indigo-600"></i>
+          <span>Rekapan Calon Siswa</span>
         </button>
 
         <button onclick="selectTab('hasil-pengajar')" id="nav-hasil-pengajar" class="nav-btn text-slate-700 hover:bg-sky-50 border-2 border-transparent hover:border-sky-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
@@ -207,10 +212,15 @@
       <!-- B. PENDAFTARAN CALON PENGAJAR -->
       <section id="tab-pengajar" class="tab-content hidden max-w-2xl">
         <div class="sd-card rounded-3xl p-6 sm:p-8 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
-          <div class="mb-6">
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
-            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
-            <p class="text-sm text-slate-600">Isi data diri Anda untuk mengajar Bimbingan Belajar TKA Sekolah Dasar.</p>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
+              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
+              <p class="text-sm text-slate-600">Pilih asal sekolah dari daftar Spreadsheet dan lengkapi data Anda.</p>
+            </div>
+            <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="shield-lock" class="w-4 h-4 text-orange-600"></i> Akses Master
+            </button>
           </div>
 
           <form id="form-pengajar" onsubmit="submitPengajar(event)" class="space-y-4">
@@ -231,8 +241,10 @@
             </div>
 
             <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
-              <input list="list-sekolah" id="p-sekolah" required placeholder="Ketik atau pilih nama SD..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah (Dari Spreadsheet) <span class="text-red-500">*</span></label>
+              <select id="p-sekolah" required class="sekolah-select w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm bg-white">
+                <option value="">-- Memuat Daftar Sekolah... --</option>
+              </select>
             </div>
 
             <div>
@@ -259,13 +271,21 @@
           </div>
           <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran & Pre-Test Sedang Ditutup</h3>
           <p class="text-sm text-red-700">Pelaksanaan Pre-Test dijalankan serentak sesuai jadwal dari Administrator Master.</p>
+          <button type="button" onclick="bukaAksesMasterDariForm()" class="mt-4 px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold inline-flex items-center gap-1.5">
+            <i data-lucide="shield-lock" class="w-4 h-4"></i> Buka Akses Master
+          </button>
         </div>
 
         <div id="siswa-step-1" class="max-w-2xl sd-card rounded-3xl p-6 sm:p-8 border-amber-200 shadow-[0_6px_0_#fde68a]">
-          <div class="mb-6">
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS SISWA</span>
-            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa & Pre-Tes</h2>
-            <p class="text-sm text-slate-600">Lengkapi nama dan asal sekolah lalu pilih mata pelajaran untuk memulai tes.</p>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS SISWA</span>
+              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa & Pre-Tes</h2>
+              <p class="text-sm text-slate-600">Pilih asal sekolah dari daftar Spreadsheet lalu pilih mata pelajaran untuk tes.</p>
+            </div>
+            <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="shield-lock" class="w-4 h-4 text-orange-600"></i> Akses Master
+            </button>
           </div>
 
           <form onsubmit="mulaiTesSiswa(event)" class="space-y-4">
@@ -275,8 +295,10 @@
             </div>
 
             <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
-              <input list="list-sekolah" id="s-sekolah" required placeholder="Ketik atau pilih SD asal kamu..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm">
+              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah (Dari Spreadsheet) <span class="text-red-500">*</span></label>
+              <select id="s-sekolah" required class="sekolah-select w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm bg-white">
+                <option value="">-- Memuat Daftar Sekolah... --</option>
+              </select>
             </div>
 
             <div>
@@ -338,7 +360,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold text-slate-900">Hasil Pendaftaran & Rekomendasi Bimbel</h2>
-            <p class="text-sm text-slate-600">Semua hasil siswa ditampilkan; siswa dengan nilai rendah masuk rekomendasi ikut Bimbel.</p>
+            <p class="text-sm text-slate-600">Pilih asal sekolah untuk menampilkan hasil siswa sekolah tersebut (termasuk rekomendasi bimbel).</p>
           </div>
           <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan Data
@@ -347,23 +369,36 @@
 
         <div class="flex flex-wrap gap-2">
           <button onclick="switchSubHasil('siswa')" id="sub-btn-siswa" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-sky-600 text-white shadow-[0_3px_0_#1e40af]">
-            🎒 Calon Siswa (Semua Hasil & Rekomendasi)
+            🎒 Calon Siswa
           </button>
           <button onclick="switchSubHasil('pengajar')" id="sub-btn-pengajar" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-200">
             👩‍🏫 Calon Pengajar
           </button>
         </div>
 
+        <!-- SUB-TAB CALON SISWA (TIDAK TAMPIL SEBELUM PILIH SEKOLAH) -->
         <div id="sub-hasil-siswa" class="sd-card rounded-3xl overflow-hidden">
-          <div class="p-4 border-b-2 border-slate-100 flex flex-wrap gap-3 justify-between items-center bg-amber-50/60">
-            <input type="text" id="filter-siswa-search" onkeyup="renderTabelSiswa()" placeholder="Cari nama siswa atau asal sekolah..." class="px-4 py-2 rounded-xl border-2 border-slate-200 text-xs w-full sm:w-72 bg-white outline-none">
+          <div class="p-4 border-b-2 border-slate-100 flex flex-wrap gap-3 justify-between items-center bg-amber-50/70">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto flex-1">
+              <label for="filter-siswa-sekolah" class="text-xs font-extrabold text-slate-700">Asal Sekolah:</label>
+              <select id="filter-siswa-sekolah" onchange="renderTabelSiswa()" class="sekolah-select px-4 py-2 rounded-xl border-2 border-amber-300 text-xs w-full sm:w-80 bg-white font-bold outline-none">
+                <option value="">-- Pilih Sekolah Asal Terlebih Dahulu --</option>
+              </select>
+            </div>
             <select id="filter-siswa-status" onchange="renderTabelSiswa()" class="px-4 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white font-semibold outline-none">
-              <option value="ALL">Semua Hasil Siswa</option>
+              <option value="ALL">Semua Hasil Siswa Sekolah Ini</option>
               <option value="REKOMENDASI">Hanya Rekomendasi Ikut Bimbel</option>
               <option value="TUNTAS">Tuntas / Cadangan</option>
             </select>
           </div>
-          <div class="overflow-x-auto">
+
+          <div id="siswa-belum-pilih-sekolah" class="p-10 text-center space-y-2">
+            <div class="text-3xl">🏫</div>
+            <div class="font-bold text-slate-800 text-sm">Silakan pilih Asal Sekolah terlebih dahulu</div>
+            <p class="text-xs text-slate-500">Data hasil tes dan rekomendasi siswa hanya akan muncul setelah sekolah asal dipilih.</p>
+          </div>
+
+          <div id="siswa-tabel-wrapper" class="hidden overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="bg-sky-50 text-sky-900 uppercase text-xs font-extrabold border-b-2 border-sky-100">
@@ -375,13 +410,12 @@
                   <th class="p-3.5">Status Rekomendasi</th>
                 </tr>
               </thead>
-              <tbody id="tbody-hasil-siswa" class="divide-y divide-slate-100">
-                <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data peserta...</td></tr>
-              </tbody>
+              <tbody id="tbody-hasil-siswa" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
 
+        <!-- SUB-TAB CALON PENGAJAR -->
         <div id="sub-hasil-pengajar" class="hidden sd-card rounded-3xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -397,6 +431,48 @@
               </thead>
               <tbody id="tbody-hasil-pengajar" class="divide-y divide-slate-100">
                 <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data pengajar...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU BARU: REKAPAN CALON SISWA -->
+      <section id="tab-rekapan-siswa" class="tab-content hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Rekapan Calon Siswa per Sekolah</h2>
+            <p class="text-sm text-slate-600">Ringkasan jumlah pendaftar dan jumlah siswa yang masuk rekomendasi bimbel per sekolah.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan
+            </button>
+            <button onclick="downloadRekapanSiswaCSV()" class="sd-btn-leaf px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i> Download CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="sd-card rounded-3xl overflow-hidden">
+          <div class="p-4 border-b-2 border-slate-100 flex flex-wrap gap-3 justify-between items-center bg-indigo-50/60">
+            <input type="text" id="filter-rekapan-search" onkeyup="renderRekapanSiswa()" placeholder="Cari nama sekolah..." class="px-4 py-2 rounded-xl border-2 border-slate-200 text-xs w-full sm:w-80 bg-white outline-none">
+            <div class="text-xs font-bold text-indigo-900">
+              Total Sekolah Terdata: <span id="rekapan-total-sekolah">0</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-indigo-50 text-indigo-950 uppercase text-xs font-extrabold border-b-2 border-indigo-100">
+                  <th class="p-3.5">No</th>
+                  <th class="p-3.5">Data Sekolah</th>
+                  <th class="p-3.5 text-center">Jumlah Pendaftar</th>
+                  <th class="p-3.5 text-center">Jumlah Rekomendasi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rekapan-siswa" class="divide-y divide-slate-100">
+                <tr><td colspan="4" class="p-6 text-center text-slate-400">Memuat rekapan calon siswa...</td></tr>
               </tbody>
             </table>
           </div>
@@ -433,13 +509,13 @@
       </section>
 
       <!-- F. AKSES MASTER -->
-      <section id="tab-master" class="tab-content hidden max-w-4xl">
+      <section id="tab-master" class="tab-content hidden max-w-5xl space-y-6">
         <div id="master-login-box" class="max-w-md sd-card rounded-3xl p-8 text-center border-amber-300 shadow-[0_6px_0_#fcd34d]">
           <div class="w-14 h-14 bg-amber-300 text-slate-900 rounded-2xl flex items-center justify-center mx-auto mb-4 border-2 border-amber-400">
             <i data-lucide="key-round" class="w-7 h-7"></i>
           </div>
           <h2 class="text-xl font-bold text-slate-900 mb-1">Akses Kontrol Master</h2>
-          <p class="text-xs text-slate-600 mb-6">Masukkan Password Master untuk mengatur pendaftaran serentak & hasil tes pengajar.</p>
+          <p class="text-xs text-slate-600 mb-6">Masukkan Password Master untuk mengatur pendaftaran serentak, download data & upload hasil tes pengajar.</p>
           <form onsubmit="loginMaster(event)" class="space-y-4">
             <input type="password" id="master-pwd-input" required placeholder="Masukkan Password Master..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-400 text-center font-bold tracking-widest outline-none">
             <button type="submit" id="btn-login-master" class="sd-btn-primary w-full font-extrabold py-3 rounded-2xl transition">
@@ -501,7 +577,9 @@
                 <input type="text" id="mp-nama" placeholder="Nama Pengajar" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
                 <div class="grid grid-cols-2 gap-2">
                   <input type="text" id="mp-nik" placeholder="NIK" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
-                  <input list="list-sekolah" id="mp-sekolah" placeholder="Asal Sekolah" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
+                  <select id="mp-sekolah" class="sekolah-select px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white">
+                    <option value="">-- Pilih Asal Sekolah --</option>
+                  </select>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   <select id="mp-mapel" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white">
@@ -526,21 +604,49 @@
               </div>
             </div>
           </div>
+
+          <!-- PUSAT DOWNLOAD DATA MASTER -->
+          <div class="sd-card rounded-3xl p-6 border-indigo-200 shadow-[0_5px_0_#c7d2fe] space-y-4">
+            <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i data-lucide="download-cloud" class="w-5 h-5 text-indigo-600"></i> Download Data & Rekap (CSV)
+            </h3>
+            <p class="text-xs text-slate-600">Unduh laporan lengkap langsung dari data tersinkronisasi untuk keperluan rekapitulasi Dinas/Panitia.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="downloadSiswaCSV()" class="sd-btn-primary px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Data Calon Siswa
+              </button>
+              <button onclick="downloadRekapanSiswaCSV()" class="sd-btn-sun px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Rekapan Calon Siswa
+              </button>
+              <button onclick="downloadPengajarCSV()" class="sd-btn-leaf px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Calon Pengajar
+              </button>
+              <button onclick="downloadHasilTesPengajarCSV()" class="bg-slate-800 hover:bg-slate-900 text-white shadow-[0_4px_0_#0f172a] px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Hasil Tes Pengajar
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <datalist id="list-sekolah"></datalist>
-
 <script>
-  const GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+  // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (BERAKHIRAN /exec)
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxh_fRiqa7y4Uo0ZQYO8cRQSg34E-oP511RF1qw0EomyZw4bjkdEN8nvpMJTR1Mt8fh/exec';
+
+  const FALLBACK_SEKOLAH = [
+    "SD GMIM 54 LAPANGAN", "SD INPRES TONGKEINA", "SD NEGERI 02 MANADO",
+    "SD NEGERI 101 MANADO", "SD NEGERI 19 MANADO", "SD NEGERI 20 MANADO",
+    "SD NEGERI 32 MANADO", "SD NEGERI 46 MANADO", "SD NEGERI 99 MANADO"
+  ];
 
   const TAB_TITLES = {
     'dashboard': 'Dashboard',
     'pengajar': 'Pendaftaran Calon Pengajar',
     'siswa': 'Pendaftaran Calon Siswa & Pre-Tes',
     'hasil': 'Hasil Pendaftaran',
+    'rekapan-siswa': 'Rekapan Calon Siswa',
     'hasil-pengajar': 'Hasil Tes Pengajar',
     'master': 'Akses Kontrol Master'
   };
@@ -555,8 +661,12 @@
   let timerInterval = null;
   let currentSiswa = null;
 
+  function isGasConfigured() {
+    return Boolean(GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('PASTE_URL'));
+  }
+
   async function postToGAS(payload) {
-    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    if (!isGasConfigured()) {
       throw new Error('URL Google Apps Script (GAS_WEB_APP_URL) di index.html belum diisi.');
     }
     const res = await fetch(GAS_WEB_APP_URL, {
@@ -568,6 +678,45 @@
     if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
     const text = await res.text();
     return JSON.parse(text);
+  }
+
+  function populateSekolahSelects(list) {
+    const finalList = (list && list.length) ? list : FALLBACK_SEKOLAH;
+    appState.sekolah = finalList;
+    document.getElementById('stat-sekolah').innerText = finalList.length;
+
+    document.querySelectorAll('select.sekolah-select').forEach(sel => {
+      const prevVal = sel.value;
+      const isFilterSiswa = sel.id === 'filter-siswa-sekolah';
+      const placeholder = isFilterSiswa
+        ? '-- Pilih Sekolah Asal Terlebih Dahulu --'
+        : '-- Pilih Asal Sekolah --';
+
+      sel.innerHTML = `<option value="">${placeholder}</option>` +
+        finalList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      if (prevVal && finalList.includes(prevVal)) {
+        sel.value = prevVal;
+      }
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function bukaAksesMasterDariForm() {
+    selectTab('master');
+    if (!appState.masterPassword) {
+      setTimeout(() => {
+        const inp = document.getElementById('master-pwd-input');
+        if (inp) inp.focus();
+      }, 100);
+    }
   }
 
   const BANK_SOAL = {
@@ -619,6 +768,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
+    populateSekolahSelects([]);
     initApp();
   });
 
@@ -644,15 +794,19 @@
       if (btn.id !== 'nav-master') btn.classList.add('text-slate-700');
     });
     const activeBtn = document.getElementById('nav-' + tabId);
-    activeBtn.classList.add('side-active');
-    activeBtn.classList.remove('text-slate-700');
+    if (activeBtn) {
+      activeBtn.classList.add('side-active');
+      activeBtn.classList.remove('text-slate-700');
+    }
 
     toggleSidebar(false);
-    if (tabId === 'hasil' || tabId === 'hasil-pengajar') loadResults(false);
+    if (tabId === 'hasil' || tabId === 'hasil-pengajar' || tabId === 'rekapan-siswa') {
+      loadResults(false);
+    }
   }
 
   async function initApp() {
-    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+    if (!isGasConfigured()) {
       updateDashboardUI();
       return;
     }
@@ -660,12 +814,10 @@
       const res = await fetch(`${GAS_WEB_APP_URL}?action=init`, { redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'success') {
-        appState.sekolah = data.sekolah || [];
+        populateSekolahSelects(data.sekolah || []);
         appState.settings = Object.assign(appState.settings, data.settings || {});
-        document.getElementById('stat-sekolah').innerText = appState.sekolah.length || 226;
         document.getElementById('stat-pengajar').innerText = data.stats.pengajar;
         document.getElementById('stat-siswa').innerText = data.stats.siswa;
-        document.getElementById('list-sekolah').innerHTML = appState.sekolah.map(s => `<option value="${s}">`).join('');
         updateDashboardUI();
       }
     } catch (e) {
@@ -704,7 +856,7 @@
         nama: document.getElementById('p-nama').value.trim(),
         nik: document.getElementById('p-nik').value.trim(),
         nip: document.getElementById('p-nip').value.trim(),
-        sekolah: document.getElementById('p-sekolah').value.trim(),
+        sekolah: document.getElementById('p-sekolah').value,
         mapel: document.getElementById('p-mapel').value
       });
       alert(data.message || 'Pendaftaran berhasil!');
@@ -724,7 +876,7 @@
   function mulaiTesSiswa(e) {
     e.preventDefault();
     const nama = document.getElementById('s-nama').value.trim();
-    const sekolah = document.getElementById('s-sekolah').value.trim();
+    const sekolah = document.getElementById('s-sekolah').value;
     const mapel = document.getElementById('s-mapel').value;
 
     currentSiswa = { nama, sekolah, mapel };
@@ -829,7 +981,7 @@
   }
 
   async function loadResults(forceRefresh = false) {
-    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) return;
+    if (!isGasConfigured()) return;
     try {
       const url = `${GAS_WEB_APP_URL}?action=results${forceRefresh ? '&nocache=1' : ''}`;
       const res = await fetch(url, { redirect: 'follow' });
@@ -839,6 +991,7 @@
         renderTabelSiswa();
         renderTabelPengajar();
         renderTabelTesPengajar();
+        renderRekapanSiswa();
       }
     } catch (e) {
       console.error(e);
@@ -857,38 +1010,92 @@
   }
 
   function renderTabelSiswa() {
-    const q = document.getElementById('filter-siswa-search').value.toLowerCase();
+    const selectedSekolah = document.getElementById('filter-siswa-sekolah').value;
+    const emptyPrompt = document.getElementById('siswa-belum-pilih-sekolah');
+    const wrapper = document.getElementById('siswa-tabel-wrapper');
+
+    // Hasil tidak langsung muncul sebelum sekolah asal dipilih
+    if (!selectedSekolah) {
+      emptyPrompt.classList.remove('hidden');
+      wrapper.classList.add('hidden');
+      return;
+    }
+
+    emptyPrompt.classList.add('hidden');
+    wrapper.classList.remove('hidden');
+
     const statusFilter = document.getElementById('filter-siswa-status').value;
     const list = (appState.results.siswa || []).filter(item => {
-      const matchText = item.nama.toLowerCase().includes(q) || item.sekolah.toLowerCase().includes(q);
+      if (item.sekolah !== selectedSekolah) return false;
       const isRekom = String(item.rekomendasi).includes('DIREKOMENDASIKAN');
-      if (statusFilter === 'REKOMENDASI') return matchText && isRekom;
-      if (statusFilter === 'TUNTAS') return matchText && !isRekom;
-      return matchText;
+      if (statusFilter === 'REKOMENDASI') return isRekom;
+      if (statusFilter === 'TUNTAS') return !isRekom;
+      return true;
     });
 
     const tbody = document.getElementById('tbody-hasil-siswa');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data siswa ditemukan.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data siswa untuk sekolah ini.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map((s, idx) => {
       const isRekom = String(s.rekomendasi).includes('DIREKOMENDASIKAN');
       const badge = isRekom
-        ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">⭐ ${s.rekomendasi}</span>`
-        : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ ${s.rekomendasi}</span>`;
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">⭐ ${escapeHtml(s.rekomendasi)}</span>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ ${escapeHtml(s.rekomendasi)}</span>`;
       return `
         <tr class="hover:bg-sky-50/50">
           <td class="p-3.5 text-slate-500">${idx + 1}</td>
-          <td class="p-3.5 font-bold text-slate-900">${s.nama}</td>
-          <td class="p-3.5 text-slate-600">${s.sekolah}</td>
-          <td class="p-3.5 text-slate-600">${s.mapel}</td>
-          <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${s.skor}</td>
+          <td class="p-3.5 font-bold text-slate-900">${escapeHtml(s.nama)}</td>
+          <td class="p-3.5 text-slate-600">${escapeHtml(s.sekolah)}</td>
+          <td class="p-3.5 text-slate-600">${escapeHtml(s.mapel)}</td>
+          <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${escapeHtml(s.skor)}</td>
           <td class="p-3.5">${badge}</td>
         </tr>
       `;
     }).join('');
+  }
+
+  function hitungRekapanSiswa() {
+    const mapRekap = {};
+    appState.sekolah.forEach(sek => {
+      mapRekap[sek] = { sekolah: sek, pendaftar: 0, rekomendasi: 0 };
+    });
+
+    (appState.results.siswa || []).forEach(item => {
+      const sek = item.sekolah || 'Tanpa Sekolah';
+      if (!mapRekap[sek]) {
+        mapRekap[sek] = { sekolah: sek, pendaftar: 0, rekomendasi: 0 };
+      }
+      mapRekap[sek].pendaftar += 1;
+      if (String(item.rekomendasi).includes('DIREKOMENDASIKAN')) {
+        mapRekap[sek].rekomendasi += 1;
+      }
+    });
+
+    return Object.values(mapRekap);
+  }
+
+  function renderRekapanSiswa() {
+    const q = (document.getElementById('filter-rekapan-search').value || '').toLowerCase();
+    const rows = hitungRekapanSiswa().filter(r => r.sekolah.toLowerCase().includes(q));
+    document.getElementById('rekapan-total-sekolah').innerText = rows.length;
+
+    const tbody = document.getElementById('tbody-rekapan-siswa');
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">Tidak ada data rekapan sekolah.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, idx) => `
+      <tr class="hover:bg-indigo-50/50">
+        <td class="p-3.5 text-slate-500">${idx + 1}</td>
+        <td class="p-3.5 font-bold text-slate-900">${escapeHtml(r.sekolah)}</td>
+        <td class="p-3.5 text-center font-display font-bold text-sky-700 text-base">${r.pendaftar}</td>
+        <td class="p-3.5 text-center font-display font-bold text-amber-700 text-base">${r.rekomendasi}</td>
+      </tr>
+    `).join('');
   }
 
   function renderTabelPengajar() {
@@ -901,11 +1108,11 @@
     tbody.innerHTML = list.map((p, idx) => `
       <tr class="hover:bg-emerald-50/50">
         <td class="p-3.5 text-slate-500">${idx + 1}</td>
-        <td class="p-3.5 font-bold text-slate-900">${p.nama}</td>
-        <td class="p-3.5 font-mono text-xs text-slate-500">${p.nik}</td>
-        <td class="p-3.5 text-slate-600">${p.nip}</td>
-        <td class="p-3.5 text-slate-600">${p.sekolah}</td>
-        <td class="p-3.5 font-bold text-emerald-700">${p.mapel}</td>
+        <td class="p-3.5 font-bold text-slate-900">${escapeHtml(p.nama)}</td>
+        <td class="p-3.5 font-mono text-xs text-slate-500">${escapeHtml(p.nik)}</td>
+        <td class="p-3.5 text-slate-600">${escapeHtml(p.nip)}</td>
+        <td class="p-3.5 text-slate-600">${escapeHtml(p.sekolah)}</td>
+        <td class="p-3.5 font-bold text-emerald-700">${escapeHtml(p.mapel)}</td>
       </tr>
     `).join('');
   }
@@ -917,16 +1124,74 @@
     tbody.innerHTML = list.map((p, idx) => `
       <tr class="hover:bg-amber-50/50">
         <td class="p-3.5 text-slate-500">${idx + 1}</td>
-        <td class="p-3.5 font-bold text-slate-900">${p.nama}</td>
-        <td class="p-3.5 font-mono text-xs text-slate-500">${p.nik}</td>
-        <td class="p-3.5 text-slate-600">${p.sekolah}</td>
-        <td class="p-3.5 text-slate-600">${p.mapel}</td>
-        <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${p.nilai}</td>
-        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">${p.status}</span></td>
+        <td class="p-3.5 font-bold text-slate-900">${escapeHtml(p.nama)}</td>
+        <td class="p-3.5 font-mono text-xs text-slate-500">${escapeHtml(p.nik)}</td>
+        <td class="p-3.5 text-slate-600">${escapeHtml(p.sekolah)}</td>
+        <td class="p-3.5 text-slate-600">${escapeHtml(p.mapel)}</td>
+        <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${escapeHtml(p.nilai)}</td>
+        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">${escapeHtml(p.status)}</span></td>
       </tr>
     `).join('');
   }
 
+  // =========================================================================
+  // FUNGSI DOWNLOAD CSV (MASTER & REKAPAN SISWA)
+  // =========================================================================
+  function triggerCSVDownload(filename, headers, rows) {
+    const csvLines = [
+      headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(','),
+      ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    ];
+    const blob = new Blob(["\uFEFF" + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadSiswaCSV() {
+    const list = appState.results.siswa || [];
+    triggerCSVDownload(
+      'data_calon_siswa_bimbel_manado.csv',
+      ['No', 'Nama Siswa', 'Asal Sekolah', 'Mata Pelajaran', 'Skor', 'Status Rekomendasi'],
+      list.map((s, i) => [i + 1, s.nama, s.sekolah, s.mapel, s.skor, s.rekomendasi])
+    );
+  }
+
+  function downloadRekapanSiswaCSV() {
+    const rows = hitungRekapanSiswa();
+    triggerCSVDownload(
+      'rekapan_calon_siswa_per_sekolah.csv',
+      ['No', 'Data Sekolah', 'Jumlah Pendaftar', 'Jumlah Rekomendasi'],
+      rows.map((r, i) => [i + 1, r.sekolah, r.pendaftar, r.rekomendasi])
+    );
+  }
+
+  function downloadPengajarCSV() {
+    const list = appState.results.pengajar || [];
+    triggerCSVDownload(
+      'data_calon_pengajar_bimbel_manado.csv',
+      ['No', 'Nama Pengajar', 'NIK', 'NIP', 'Asal Sekolah', 'Mata Pelajaran'],
+      list.map((p, i) => [i + 1, p.nama, p.nik, p.nip, p.sekolah, p.mapel])
+    );
+  }
+
+  function downloadHasilTesPengajarCSV() {
+    const list = appState.results.hasilTesPengajar || [];
+    triggerCSVDownload(
+      'hasil_tes_calon_pengajar_manado.csv',
+      ['No', 'Nama Lengkap', 'NIK', 'Asal Sekolah', 'Mata Pelajaran', 'Nilai Tes', 'Status'],
+      list.map((p, i) => [i + 1, p.nama, p.nik, p.sekolah, p.mapel, p.nilai, p.status])
+    );
+  }
+
+  // =========================================================================
+  // AKSES MASTER
+  // =========================================================================
   async function loginMaster(e) {
     e.preventDefault();
     const pwd = document.getElementById('master-pwd-input').value;
@@ -944,6 +1209,7 @@
         document.getElementById('m-durasi').value = appState.settings.durasi_menit || 60;
         document.getElementById('m-kkm').value = appState.settings.kkm_rekomendasi || 70;
         document.getElementById('m-jadwal').value = appState.settings.jadwal_info || '';
+        loadResults(false);
       } else {
         alert(data.message || 'Password Master salah.');
       }
