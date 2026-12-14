@@ -5,459 +5,545 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BIMBEL TKA SD - Kota Manado</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-    .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); }
-    .tab-active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #fffdf7;
+      background-image: radial-gradient(#fde68a 1px, transparent 1px), radial-gradient(#bae6fd 1px, #fffdf7 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+    .side-active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1e40af;
+    }
+    .sd-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 5px 0 #e2e8f0;
+    }
+    .sd-btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1e40af;
+    }
+    .sd-btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1e40af;
+    }
+    .sd-btn-sun {
+      background: #facc15;
+      color: #1e293b;
+      box-shadow: 0 4px 0 #eab308;
+    }
+    .sd-btn-sun:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #eab308;
+    }
+    .sd-btn-leaf {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #15803d;
+    }
+    .sd-btn-leaf:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen flex">
 
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 glass border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
-          SD
+  <!-- OVERLAY MOBILE -->
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+  <!-- SIDEBAR MENU -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r-2 border-sky-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <div class="p-5 space-y-6 overflow-y-auto">
+      <!-- BRAND SEKOLAH DASAR -->
+      <div class="flex items-center justify-between gap-3 pb-4 border-b-2 border-amber-200">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 border-2 border-amber-500 text-slate-900 flex items-center justify-center font-display font-bold text-xl shadow-[0_3px_0_#d97706] shrink-0">
+            🏫
+          </div>
+          <div>
+            <div class="font-display font-bold text-base text-sky-900 leading-tight">BIMBEL TKA SD</div>
+            <div class="text-xs font-semibold text-amber-600">Kota Manado • Ceria & Hebat</div>
+          </div>
         </div>
-        <div>
-          <h1 class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">BIMBEL TKA SD KOTA MANADO</h1>
-          <p class="text-xs text-slate-500 font-medium">Dinas Pendidikan & Kebudayaan Kota Manado</p>
-        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-xl text-slate-500 hover:bg-amber-100" aria-label="Tutup menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
-      <!-- MENU NAVIGASI -->
-      <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+      <!-- DAFTAR MENU SIDEBAR -->
+      <nav class="space-y-2">
+        <div class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-2">📚 Menu Utama</div>
+
+        <button onclick="selectTab('dashboard')" id="nav-dashboard" class="nav-btn side-active w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
         </button>
-        <button onclick="switchTab('pengajar')" id="nav-pengajar" class="nav-btn text-slate-600 hover:bg-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="user-check" class="w-4 h-4"></i> Calon Pengajar
+
+        <button onclick="selectTab('pengajar')" id="nav-pengajar" class="nav-btn text-slate-700 hover:bg-sky-50 border-2 border-transparent hover:border-sky-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="user-check" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+          <span>Pendaftaran Calon Pengajar</span>
         </button>
-        <button onclick="switchTab('siswa')" id="nav-siswa" class="nav-btn text-slate-600 hover:bg-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="graduation-cap" class="w-4 h-4"></i> Calon Siswa & Pre-Tes
+
+        <button onclick="selectTab('siswa')" id="nav-siswa" class="nav-btn text-slate-700 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 text-amber-500"></i>
+          <span>Calon Siswa & Pre-Tes</span>
         </button>
-        <button onclick="switchTab('hasil')" id="nav-hasil" class="nav-btn text-slate-600 hover:bg-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i> Hasil Pendaftaran
+
+        <button onclick="selectTab('hasil')" id="nav-hasil" class="nav-btn text-slate-700 hover:bg-emerald-50 border-2 border-transparent hover:border-emerald-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 text-sky-600"></i>
+          <span>Hasil Pendaftaran</span>
         </button>
-        <button onclick="switchTab('hasil-pengajar')" id="nav-hasil-pengajar" class="nav-btn text-slate-600 hover:bg-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="award" class="w-4 h-4"></i> Hasil Tes Pengajar
+
+        <button onclick="selectTab('hasil-pengajar')" id="nav-hasil-pengajar" class="nav-btn text-slate-700 hover:bg-sky-50 border-2 border-transparent hover:border-sky-200 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+          <i data-lucide="award" class="w-4 h-4 shrink-0 text-orange-500"></i>
+          <span>Hasil Tes Pengajar</span>
         </button>
-        <button onclick="switchTab('master')" id="nav-master" class="nav-btn text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="shield-lock" class="w-4 h-4"></i> Master
-        </button>
+
+        <div class="pt-4 mt-4 border-t-2 border-dashed border-amber-200">
+          <div class="px-3 text-[11px] font-extrabold uppercase tracking-wider text-orange-600 mb-2">🔑 Pengaturan Admin</div>
+          <button onclick="selectTab('master')" id="nav-master" class="nav-btn text-amber-900 bg-amber-100/80 hover:bg-amber-200/80 border-2 border-amber-300 w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-3 text-left">
+            <i data-lucide="shield-lock" class="w-4 h-4 shrink-0 text-orange-600"></i>
+            <span>Akses Master</span>
+          </button>
+        </div>
       </nav>
     </div>
-  </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="p-4 bg-sky-50 border-t-2 border-sky-100 text-xs text-sky-900 font-medium">
+      <div class="font-bold">✏️ Semangat Belajar TKA!</div>
+      <div class="text-[11px] text-sky-700 mt-0.5">SD Kota Manado • Tahun 2026</div>
+    </div>
+  </aside>
 
-    <!-- A. DASHBOARD -->
-    <section id="tab-dashboard" class="tab-content space-y-6">
-      <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
-        <div class="max-w-3xl relative z-10">
-          <span id="badge-status-pendaftaran" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md mb-4">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> MEMUAT STATUS...
-          </span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold mb-3 leading-tight">Portal Bimbingan Belajar & Pre-Test TKA Sekolah Dasar Kota Manado</h2>
-          <p class="text-blue-100 text-sm sm:text-base mb-6">Sistem terintegrasi berbasis Cloud untuk pendaftaran Calon Pengajar dan pelaksanaan Pre-Test serentak bagi seluruh siswa SD se-Kota Manado.</p>
-          <div class="flex flex-wrap gap-3">
-            <button onclick="switchTab('siswa')" class="bg-white text-blue-700 hover:bg-blue-50 font-bold px-5 py-3 rounded-xl text-sm shadow-md transition flex items-center gap-2">
-              <i data-lucide="pen-tool" class="w-4 h-4"></i> Mulai Pre-Test Siswa
-            </button>
-            <button onclick="switchTab('pengajar')" class="bg-blue-800/60 hover:bg-blue-800 text-white border border-blue-400/30 font-semibold px-5 py-3 rounded-xl text-sm transition flex items-center gap-2">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Calon Pengajar
-            </button>
-          </div>
-        </div>
+  <!-- WRAPPER KONTEN KANAN -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border-2 border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100" aria-label="Buka menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <h1 id="topbar-title" class="font-display font-bold text-lg sm:text-xl text-sky-950 truncate">Dashboard</h1>
       </div>
 
-      <!-- STATISTIK CARDS -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Total Satuan Pendidikan</div>
-          <div id="stat-sekolah" class="text-3xl font-extrabold text-slate-900">226</div>
-          <div class="text-xs text-emerald-600 font-medium mt-1">SD Negeri & Swasta Kota Manado</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Calon Pengajar Terdaftar</div>
-          <div id="stat-pengajar" class="text-3xl font-extrabold text-blue-600">-</div>
-          <div class="text-xs text-slate-500 mt-1">Matematika & Bahasa Indonesia</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Peserta Pre-Test Siswa</div>
-          <div id="stat-siswa" class="text-3xl font-extrabold text-indigo-600">-</div>
-          <div class="text-xs text-slate-500 mt-1">Kapasitas 10.000+ Akses Serentak</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Jadwal & Durasi Tes</div>
-          <div id="stat-durasi" class="text-xl font-extrabold text-amber-600">60 Menit</div>
-          <div id="stat-jadwal" class="text-xs text-slate-500 mt-1">Gelombang Serentak</div>
-        </div>
-      </div>
-    </section>
+      <span id="badge-status-pendaftaran" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border-2 border-emerald-300 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> MEMUAT...
+      </span>
+    </header>
 
-    <!-- B. PENDAFTARAN CALON PENGAJAR -->
-    <section id="tab-pengajar" class="tab-content hidden max-w-2xl mx-auto">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="mb-6">
-          <h2 class="text-2xl font-extrabold text-slate-900">Pendaftaran Calon Pengajar</h2>
-          <p class="text-sm text-slate-500">Lengkapi biodata pengajar Bimbingan Belajar TKA SD Kota Manado.</p>
-        </div>
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-7">
 
-        <form id="form-pengajar" onsubmit="submitPengajar(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap (Beserta Gelar) <span class="text-red-500">*</span></label>
-            <input type="text" id="p-nama" required placeholder="Contoh: Drs. Budi Santoso, M.Pd" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">NIK (16 Digit) <span class="text-red-500">*</span></label>
-              <input type="text" id="p-nik" required pattern="[0-9]{16}" maxlength="16" placeholder="7171xxxxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
-            </div>
-            <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">NIP (Wajib diisi jika ada)</label>
-              <input type="text" id="p-nip" placeholder="Kosongkan jika non-ASN" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah (Satuan Pendidikan) <span class="text-red-500">*</span></label>
-            <input list="list-sekolah" id="p-sekolah" required placeholder="Ketik atau pilih nama SD..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Mata Pelajaran yang Diampu <span class="text-red-500">*</span></label>
-            <select id="p-mapel" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white">
-              <option value="">-- Pilih Mata Pelajaran --</option>
-              <option value="Matematika">Matematika</option>
-              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-            </select>
-          </div>
-
-          <button type="submit" id="btn-submit-pengajar" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-            <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran Pengajar
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- C. PENDAFTARAN CALON SISWA & PRE-TEST -->
-    <section id="tab-siswa" class="tab-content hidden">
-      <!-- PANEL STATUS TUTUP -->
-      <div id="siswa-closed-alert" class="hidden max-w-xl mx-auto bg-red-50 border border-red-200 rounded-3xl p-8 text-center">
-        <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="lock" class="w-7 h-7"></i>
-        </div>
-        <h3 class="text-xl font-extrabold text-red-900 mb-2">Pendaftaran & Pre-Test Sedang Ditutup</h3>
-        <p class="text-sm text-red-700">Pelaksanaan Pre-Test dilakukan secara serentak sesuai jadwal dari Panitia Bimbel TKA Kota Manado. Silakan hubungi operator sekolah Anda.</p>
-      </div>
-
-      <!-- STEP 1: IDENTITAS SISWA -->
-      <div id="siswa-step-1" class="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="mb-6">
-          <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">LANGKAH 1 DARI 2</span>
-          <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Pendaftaran Calon Siswa & Pre-Test</h2>
-          <p class="text-sm text-slate-500">Isi identitas Anda sebelum mengerjakan soal Pre-Test TKA.</p>
-        </div>
-
-        <form onsubmit="mulaiTesSiswa(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-red-500">*</span></label>
-            <input type="text" id="s-nama" required placeholder="Masukkan nama lengkap sesuai rapor" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
-            <input list="list-sekolah" id="s-sekolah" required placeholder="Ketik atau pilih SD asal..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
-          </div>
-
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Pilih Mata Pelajaran Pre-Test <span class="text-red-500">*</span></label>
-            <select id="s-mapel" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white">
-              <option value="">-- Pilih Mata Pelajaran --</option>
-              <option value="Matematika">Matematika (20 Soal - 60 Menit)</option>
-              <option value="Bahasa Indonesia">Bahasa Indonesia (20 Soal - 60 Menit)</option>
-            </select>
-          </div>
-
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 space-y-1">
-            <div class="font-bold">Petunjuk Pengerjaan:</div>
-            <ul class="list-disc pl-4 space-y-0.5">
-              <li>Waktu pengerjaan otomatis berjalan saat tombol <b>Mulai Kerjakan Tes</b> ditekan.</li>
-              <li>Siswa dengan nilai di bawah batas standar akan otomatis masuk dalam daftar <b>Rekomendasi Peserta Bimbel</b>.</li>
-            </ul>
-          </div>
-
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-            <i data-lucide="play-circle" class="w-5 h-5"></i> Mulai Kerjakan Pre-Test Sekarang
-          </button>
-        </form>
-      </div>
-
-      <!-- STEP 2: LEMBAR UJIAN CBT -->
-      <div id="siswa-step-2" class="hidden max-w-4xl mx-auto space-y-6">
-        <div class="sticky top-20 z-30 bg-slate-900 text-white rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div id="ujian-header-nama" class="font-bold text-sm sm:text-base">Nama Siswa</div>
-            <div id="ujian-header-info" class="text-xs text-slate-300">Asal Sekolah • Mata Pelajaran</div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="bg-slate-800 px-4 py-2 rounded-xl border border-slate-700 flex items-center gap-2">
-              <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
-              <span id="ujian-timer" class="font-mono font-extrabold text-lg text-amber-400">60:00</span>
+      <!-- A. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div class="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 rounded-3xl p-6 sm:p-9 text-white border-2 border-sky-700 shadow-[0_6px_0_#1e3a8a] relative overflow-hidden">
+          <div class="max-w-3xl relative z-10">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-amber-300 text-slate-900 text-xs font-extrabold mb-3 border-2 border-amber-400">
+              🌟 BIMBINGAN BELAJAR SEKOLAH DASAR
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-bold mb-3 leading-tight">Ayo Persiapan TKA Sekolah Dasar Kota Manado!</h2>
+            <p class="text-sky-100 text-sm sm:text-base mb-6 font-medium">Belajar asyik dan terarah untuk mata pelajaran <b>Matematika</b> dan <b>Bahasa Indonesia</b> bersama guru-guru SD terbaik se-Kota Manado.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="selectTab('siswa')" class="sd-btn-sun font-extrabold px-5 py-3 rounded-2xl text-sm transition flex items-center gap-2">
+                <i data-lucide="pen-tool" class="w-4 h-4"></i> Mulai Pre-Test Siswa
+              </button>
+              <button onclick="selectTab('pengajar')" class="bg-white text-sky-800 hover:bg-sky-50 font-extrabold px-5 py-3 rounded-2xl text-sm border-2 border-sky-200 shadow-[0_4px_0_#bae6fd] transition flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Calon Pengajar
+              </button>
             </div>
           </div>
         </div>
 
-        <div id="soal-container" class="space-y-6"></div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-xs text-slate-500">Pastikan seluruh nomor soal telah dijawab sebelum menekan tombol kirim.</p>
-          <button onclick="kumpulkanTesSiswa()" id="btn-kumpulkan-tes" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Selesai & Kirim Jawaban
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 3: HASIL LANGSUNG SISWA -->
-      <div id="siswa-step-3" class="hidden max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg p-8 text-center space-y-4">
-        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-          <i data-lucide="award" class="w-9 h-9"></i>
-        </div>
-        <h3 class="text-2xl font-extrabold text-slate-900">Pre-Test Berhasil Dikirim!</h3>
-        <p id="hasil-siswa-nama" class="text-sm text-slate-600 font-medium"></p>
-        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
-          <div class="text-xs font-bold text-slate-400 uppercase">Skor Akhir Anda</div>
-          <div id="hasil-siswa-skor" class="text-5xl font-extrabold text-blue-600 my-1">0</div>
-          <div id="hasil-siswa-rekomendasi" class="inline-block mt-2 px-4 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800"></div>
-        </div>
-        <button onclick="resetUjianSiswa()" class="bg-slate-900 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition">
-          Kembali ke Halaman Utama
-        </button>
-      </div>
-    </section>
-
-    <!-- D. HASIL PENDAFTARAN (PENGAJAR & SISWA) -->
-    <section id="tab-hasil" class="tab-content hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900">Hasil Pendaftaran & Rekomendasi Bimbel</h2>
-          <p class="text-sm text-slate-500">Menampilkan seluruh peserta terdaftar beserta status rekomendasi bimbingan belajar.</p>
-        </div>
-        <button onclick="loadResults(true)" class="bg-white border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan Data
-        </button>
-      </div>
-
-      <!-- SUB-TABS HASIL -->
-      <div class="flex gap-2 border-b border-slate-200 pb-3">
-        <button onclick="switchSubHasil('siswa')" id="sub-btn-siswa" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">
-          Hasil Pre-Test Calon Siswa
-        </button>
-        <button onclick="switchSubHasil('pengajar')" id="sub-btn-pengajar" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">
-          Daftar Calon Pengajar
-        </button>
-      </div>
-
-      <!-- TABEL HASIL SISWA -->
-      <div id="sub-hasil-siswa" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-wrap gap-3 justify-between items-center bg-slate-50">
-          <input type="text" id="filter-siswa-search" onkeyup="renderTabelSiswa()" placeholder="Cari nama siswa atau asal sekolah..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-72 outline-none">
-          <select id="filter-siswa-status" onchange="renderTabelSiswa()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
-            <option value="ALL">Semua Hasil Siswa</option>
-            <option value="REKOMENDASI">Hanya Rekomendasi Ikut Bimbel</option>
-            <option value="TUNTAS">Tuntas / Cadangan</option>
-          </select>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
-                <th class="p-3.5">No</th>
-                <th class="p-3.5">Nama Siswa</th>
-                <th class="p-3.5">Asal Sekolah</th>
-                <th class="p-3.5">Mata Pelajaran</th>
-                <th class="p-3.5 text-center">Skor</th>
-                <th class="p-3.5">Status Rekomendasi</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-hasil-siswa" class="divide-y divide-slate-100">
-              <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data peserta...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TABEL CALON PENGAJAR -->
-      <div id="sub-hasil-pengajar" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
-                <th class="p-3.5">No</th>
-                <th class="p-3.5">Nama Pengajar</th>
-                <th class="p-3.5">NIK</th>
-                <th class="p-3.5">NIP</th>
-                <th class="p-3.5">Asal Sekolah</th>
-                <th class="p-3.5">Mata Pelajaran</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-hasil-pengajar" class="divide-y divide-slate-100">
-              <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data pengajar...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- E. HASIL TES PENGAJAR -->
-    <section id="tab-hasil-pengajar" class="tab-content hidden space-y-6">
-      <div>
-        <h2 class="text-2xl font-extrabold text-slate-900">Pengumuman Hasil Tes Calon Pengajar</h2>
-        <p class="text-sm text-slate-500">Hasil seleksi kompetensi pengajar Bimbingan Belajar SD Kota Manado.</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
-                <th class="p-3.5">No</th>
-                <th class="p-3.5">Nama Lengkap</th>
-                <th class="p-3.5">NIK</th>
-                <th class="p-3.5">Asal Sekolah</th>
-                <th class="p-3.5">Mata Pelajaran</th>
-                <th class="p-3.5 text-center">Nilai Tes</th>
-                <th class="p-3.5">Status</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-tes-pengajar" class="divide-y divide-slate-100">
-              <tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data hasil tes pengajar yang dipublikasikan.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- F. AKSES MASTER (DILINDUNGI PASSWORD) -->
-    <section id="tab-master" class="tab-content hidden max-w-4xl mx-auto">
-      <!-- LOGIN GATE -->
-      <div id="master-login-box" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 shadow-md p-8 text-center">
-        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="key-round" class="w-7 h-7"></i>
-        </div>
-        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Akses Kontrol Master</h2>
-        <p class="text-xs text-slate-500 mb-6">Masukkan Password Administrator Dinas untuk mengatur jadwal serentak & nilai pengajar.</p>
-        <form onsubmit="loginMaster(event)" class="space-y-4">
-          <input type="password" id="master-pwd-input" required placeholder="Masukkan Password Master..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-bold tracking-widest outline-none focus:ring-2 focus:ring-amber-500">
-          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition">
-            Buka Panel Master
-          </button>
-        </form>
-      </div>
-
-      <!-- MASTER DASHBOARD -->
-      <div id="master-panel" class="hidden space-y-6">
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <i data-lucide="shield-check" class="w-6 h-6 text-amber-600"></i>
-            <div>
-              <div class="font-bold text-sm text-amber-900">Mode Administrator Master Aktif</div>
-              <div class="text-xs text-amber-700">Perubahan akan langsung tersinkronisasi ke seluruh peserta.</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="sd-card p-5 rounded-3xl border-sky-200 shadow-[0_5px_0_#bae6fd]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Sekolah Dasar</span>
+              <span class="text-xl">🏫</span>
             </div>
+            <div id="stat-sekolah" class="font-display text-3xl font-bold text-slate-900">226</div>
+            <div class="text-xs text-sky-700 font-semibold mt-1">SD Negeri & Swasta Manado</div>
           </div>
-          <button onclick="logoutMaster()" class="text-xs font-bold text-red-600 hover:underline">Keluar</button>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- PENGATURAN BUKA TUTUP & JADWAL SERENTAK -->
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
-              <i data-lucide="sliders" class="w-5 h-5 text-blue-600"></i> Pengaturan Pendaftaran Serentak
-            </h3>
+          <div class="sd-card p-5 rounded-3xl border-emerald-200 shadow-[0_5px_0_#bbf7d0]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Calon Pengajar</span>
+              <span class="text-xl">👩‍🏫</span>
+            </div>
+            <div id="stat-pengajar" class="font-display text-3xl font-bold text-emerald-600">-</div>
+            <div class="text-xs text-emerald-700 font-semibold mt-1">Matematika & B. Indonesia</div>
+          </div>
+
+          <div class="sd-card p-5 rounded-3xl border-amber-200 shadow-[0_5px_0_#fde68a]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Peserta Pre-Tes</span>
+              <span class="text-xl">🎒</span>
+            </div>
+            <div id="stat-siswa" class="font-display text-3xl font-bold text-amber-600">-</div>
+            <div class="text-xs text-amber-700 font-semibold mt-1">Tes Kemampuan Siswa</div>
+          </div>
+
+          <div class="sd-card p-5 rounded-3xl border-orange-200 shadow-[0_5px_0_#fed7aa]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700">Waktu & Jadwal</span>
+              <span class="text-xl">⏰</span>
+            </div>
+            <div id="stat-durasi" class="font-display text-2xl font-bold text-orange-600">60 Menit</div>
+            <div id="stat-jadwal" class="text-xs text-orange-700 font-semibold mt-1">Gelombang Serentak</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. PENDAFTARAN CALON PENGAJAR -->
+      <section id="tab-pengajar" class="tab-content hidden max-w-2xl">
+        <div class="sd-card rounded-3xl p-6 sm:p-8 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
+            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
+            <p class="text-sm text-slate-600">Isi data diri Anda untuk mengajar Bimbingan Belajar TKA Sekolah Dasar.</p>
+          </div>
+
+          <form id="form-pengajar" onsubmit="submitPengajar(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Status Pendaftaran & Tes Siswa</label>
-              <select id="m-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
-                <option value="BUKA">🟢 BUKA (Siswa Dapat Mendaftar & Tes)</option>
-                <option value="TUTUP">🔴 TUTUP (Akses Tes Dikunci)</option>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+              <input type="text" id="p-nama" required placeholder="Contoh: Drs. Budi Santoso, M.Pd" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">NIK (16 Digit) <span class="text-red-500">*</span></label>
+                <input type="text" id="p-nik" required pattern="[0-9]{16}" maxlength="16" placeholder="7171xxxxxxxxxxxx" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">NIP (Wajib diisi jika ada)</label>
+                <input type="text" id="p-nip" placeholder="Kosongkan jika belum ada NIP" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
+              <input list="list-sekolah" id="p-sekolah" required placeholder="Ketik atau pilih nama SD..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
+              <select id="p-mapel" required class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm bg-white">
+                <option value="">-- Pilih Mata Pelajaran --</option>
+                <option value="Matematika">Matematika</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
               </select>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Tes (Menit)</label>
-                <input type="number" id="m-durasi" value="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Batas Nilai Rekomendasi (&lt; Nilai Ini)</label>
-                <input type="number" id="m-kkm" value="70" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Jadwal / Sesi Serentak</label>
-              <input type="text" id="m-jadwal" placeholder="Contoh: Sesi 1 - Pukul 09.00 WITA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-            </div>
-            <button onclick="saveMasterSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm shadow transition">
-              Simpan Pengaturan Serentak
+
+            <button type="submit" id="btn-submit-pengajar" class="sd-btn-leaf w-full font-extrabold py-3.5 rounded-2xl transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran Pengajar
             </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- C. PENDAFTARAN CALON SISWA & PRE-TEST -->
+      <section id="tab-siswa" class="tab-content hidden">
+        <div id="siswa-closed-alert" class="hidden max-w-xl bg-red-50 border-2 border-red-200 shadow-[0_5px_0_#fecaca] rounded-3xl p-8 text-center">
+          <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="lock" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran & Pre-Test Sedang Ditutup</h3>
+          <p class="text-sm text-red-700">Pelaksanaan Pre-Test dijalankan serentak sesuai jadwal dari Administrator Master.</p>
+        </div>
+
+        <div id="siswa-step-1" class="max-w-2xl sd-card rounded-3xl p-6 sm:p-8 border-amber-200 shadow-[0_6px_0_#fde68a]">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS SISWA</span>
+            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa & Pre-Tes</h2>
+            <p class="text-sm text-slate-600">Lengkapi nama dan asal sekolah lalu pilih mata pelajaran untuk memulai tes.</p>
           </div>
 
-          <!-- UPLOAD HASIL TES PENGAJAR -->
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
-              <i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-600"></i> Upload Hasil Tes Pengajar
-            </h3>
-            <p class="text-xs text-slate-500">Input hasil seleksi pengajar secara langsung atau unggah file CSV (Format: Nama,NIK,Asal Sekolah,Mapel,Nilai,Status).</p>
-            
-            <div class="space-y-3 border-b border-slate-100 pb-4">
-              <input type="text" id="mp-nama" placeholder="Nama Pengajar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
-              <div class="grid grid-cols-2 gap-2">
-                <input type="text" id="mp-nik" placeholder="NIK" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
-                <input list="list-sekolah" id="mp-sekolah" placeholder="Asal Sekolah" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
+          <form onsubmit="mulaiTesSiswa(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-red-500">*</span></label>
+              <input type="text" id="s-nama" required placeholder="Masukkan nama lengkap kamu" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm">
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah <span class="text-red-500">*</span></label>
+              <input list="list-sekolah" id="s-sekolah" required placeholder="Ketik atau pilih SD asal kamu..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm">
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Mata Pelajaran Tes <span class="text-red-500">*</span></label>
+              <select id="s-mapel" required class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none text-sm bg-white">
+                <option value="">-- Pilih Mata Pelajaran --</option>
+                <option value="Matematika">🔢 Matematika (20 Soal)</option>
+                <option value="Bahasa Indonesia">📖 Bahasa Indonesia (20 Soal)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="sd-btn-sun w-full font-extrabold py-3.5 rounded-2xl transition flex items-center justify-center gap-2">
+              <i data-lucide="play-circle" class="w-5 h-5"></i> Mulai Kerjakan Pre-Test Sekarang
+            </button>
+          </form>
+        </div>
+
+        <div id="siswa-step-2" class="hidden max-w-4xl space-y-6">
+          <div class="sticky top-16 z-20 bg-sky-900 text-white rounded-2xl p-4 border-2 border-sky-700 shadow-lg flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div id="ujian-header-nama" class="font-bold text-sm sm:text-base">Nama Siswa</div>
+              <div id="ujian-header-info" class="text-xs text-sky-200">Asal Sekolah • Mata Pelajaran</div>
+            </div>
+            <div class="bg-amber-400 text-slate-900 px-4 py-2 rounded-xl border-2 border-amber-500 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+              <span id="ujian-timer" class="font-mono font-extrabold text-lg">60:00</span>
+            </div>
+          </div>
+
+          <div id="soal-container" class="space-y-5"></div>
+
+          <div class="sd-card p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-600 font-medium">Sudah yakin dengan semua jawabanmu? Klik tombol di samping untuk mengirim.</p>
+            <button onclick="kumpulkanTesSiswa()" id="btn-kumpulkan-tes" class="sd-btn-leaf w-full sm:w-auto font-extrabold px-8 py-3.5 rounded-2xl transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i> Selesai & Kirim Jawaban
+            </button>
+          </div>
+        </div>
+
+        <div id="siswa-step-3" class="hidden max-w-xl sd-card rounded-3xl p-8 text-center space-y-4 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
+          <div class="w-16 h-16 bg-amber-300 text-slate-900 rounded-2xl flex items-center justify-center mx-auto border-2 border-amber-400">
+            <i data-lucide="award" class="w-9 h-9"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-slate-900">Hebat! Pre-Test Sudah Terkirim</h3>
+          <p id="hasil-siswa-nama" class="text-sm text-slate-600 font-semibold"></p>
+          <div class="bg-sky-50 rounded-2xl p-6 border-2 border-sky-200">
+            <div class="text-xs font-extrabold text-sky-700 uppercase">Nilai Pre-Test Kamu</div>
+            <div id="hasil-siswa-skor" class="font-display text-5xl font-bold text-sky-600 my-1">0</div>
+            <div id="hasil-siswa-rekomendasi" class="inline-block mt-2 px-4 py-1.5 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900"></div>
+          </div>
+          <button onclick="resetUjianSiswa()" class="sd-btn-primary px-6 py-3 rounded-2xl text-sm font-extrabold transition">
+            Kembali ke Dashboard
+          </button>
+        </div>
+      </section>
+
+      <!-- D. HASIL PENDAFTARAN -->
+      <section id="tab-hasil" class="tab-content hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Hasil Pendaftaran & Rekomendasi Bimbel</h2>
+            <p class="text-sm text-slate-600">Semua hasil siswa ditampilkan; siswa dengan nilai rendah masuk rekomendasi ikut Bimbel.</p>
+          </div>
+          <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan Data
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSubHasil('siswa')" id="sub-btn-siswa" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-sky-600 text-white shadow-[0_3px_0_#1e40af]">
+            🎒 Calon Siswa (Semua Hasil & Rekomendasi)
+          </button>
+          <button onclick="switchSubHasil('pengajar')" id="sub-btn-pengajar" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-200">
+            👩‍🏫 Calon Pengajar
+          </button>
+        </div>
+
+        <div id="sub-hasil-siswa" class="sd-card rounded-3xl overflow-hidden">
+          <div class="p-4 border-b-2 border-slate-100 flex flex-wrap gap-3 justify-between items-center bg-amber-50/60">
+            <input type="text" id="filter-siswa-search" onkeyup="renderTabelSiswa()" placeholder="Cari nama siswa atau asal sekolah..." class="px-4 py-2 rounded-xl border-2 border-slate-200 text-xs w-full sm:w-72 bg-white outline-none">
+            <select id="filter-siswa-status" onchange="renderTabelSiswa()" class="px-4 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white font-semibold outline-none">
+              <option value="ALL">Semua Hasil Siswa</option>
+              <option value="REKOMENDASI">Hanya Rekomendasi Ikut Bimbel</option>
+              <option value="TUNTAS">Tuntas / Cadangan</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-sky-50 text-sky-900 uppercase text-xs font-extrabold border-b-2 border-sky-100">
+                  <th class="p-3.5">No</th>
+                  <th class="p-3.5">Nama Siswa</th>
+                  <th class="p-3.5">Asal Sekolah</th>
+                  <th class="p-3.5">Mata Pelajaran</th>
+                  <th class="p-3.5 text-center">Skor</th>
+                  <th class="p-3.5">Status Rekomendasi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-hasil-siswa" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data peserta...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sub-hasil-pengajar" class="hidden sd-card rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-emerald-50 text-emerald-900 uppercase text-xs font-extrabold border-b-2 border-emerald-100">
+                  <th class="p-3.5">No</th>
+                  <th class="p-3.5">Nama Pengajar</th>
+                  <th class="p-3.5">NIK</th>
+                  <th class="p-3.5">NIP</th>
+                  <th class="p-3.5">Asal Sekolah</th>
+                  <th class="p-3.5">Mata Pelajaran</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-hasil-pengajar" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data pengajar...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. HASIL TES PENGAJAR -->
+      <section id="tab-hasil-pengajar" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Hasil Tes Calon Pengajar</h2>
+          <p class="text-sm text-slate-600">Hasil seleksi pengajar yang diinput melalui akses Master.</p>
+        </div>
+
+        <div class="sd-card rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-amber-50 text-amber-900 uppercase text-xs font-extrabold border-b-2 border-amber-100">
+                  <th class="p-3.5">No</th>
+                  <th class="p-3.5">Nama Lengkap</th>
+                  <th class="p-3.5">NIK</th>
+                  <th class="p-3.5">Asal Sekolah</th>
+                  <th class="p-3.5">Mata Pelajaran</th>
+                  <th class="p-3.5 text-center">Nilai Tes</th>
+                  <th class="p-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tes-pengajar" class="divide-y divide-slate-100">
+                <tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data hasil tes pengajar.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- F. AKSES MASTER -->
+      <section id="tab-master" class="tab-content hidden max-w-4xl">
+        <div id="master-login-box" class="max-w-md sd-card rounded-3xl p-8 text-center border-amber-300 shadow-[0_6px_0_#fcd34d]">
+          <div class="w-14 h-14 bg-amber-300 text-slate-900 rounded-2xl flex items-center justify-center mx-auto mb-4 border-2 border-amber-400">
+            <i data-lucide="key-round" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mb-1">Akses Kontrol Master</h2>
+          <p class="text-xs text-slate-600 mb-6">Masukkan Password Master untuk mengatur pendaftaran serentak & hasil tes pengajar.</p>
+          <form onsubmit="loginMaster(event)" class="space-y-4">
+            <input type="password" id="master-pwd-input" required placeholder="Masukkan Password Master..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-400 text-center font-bold tracking-widest outline-none">
+            <button type="submit" id="btn-login-master" class="sd-btn-primary w-full font-extrabold py-3 rounded-2xl transition">
+              Buka Panel Master
+            </button>
+          </form>
+        </div>
+
+        <div id="master-panel" class="hidden space-y-6">
+          <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i data-lucide="shield-check" class="w-6 h-6 text-amber-700"></i>
+              <div>
+                <div class="font-bold text-sm text-amber-950">Mode Administrator Master Aktif</div>
+                <div class="text-xs text-amber-800">Pengaturan langsung tersimpan ke Google Spreadsheet.</div>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <select id="mp-mapel" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                  <option value="Matematika">Matematika</option>
-                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                </select>
-                <input type="number" id="mp-nilai" placeholder="Nilai (0-100)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                <select id="mp-status" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                  <option value="LULUS SELEKSI">LULUS</option>
-                  <option value="CADANGAN">CADANGAN</option>
-                  <option value="TIDAK LULUS">TIDAK LULUS</option>
+            </div>
+            <button onclick="logoutMaster()" class="text-xs font-extrabold text-red-600 hover:underline">Keluar</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="sd-card rounded-3xl p-6 space-y-4 border-sky-200 shadow-[0_5px_0_#bae6fd]">
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="sliders" class="w-5 h-5 text-sky-600"></i> Pengaturan Pendaftaran Serentak
+              </h3>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Buka / Tutup Pendaftaran Siswa</label>
+                <select id="m-status" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-bold bg-white">
+                  <option value="BUKA">🟢 BUKA</option>
+                  <option value="TUTUP">🔴 TUTUP</option>
                 </select>
               </div>
-              <button onclick="uploadSinglePengajar()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
-                + Tambah Hasil Tes Pengajar
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Tes (Menit)</label>
+                  <input type="number" id="m-durasi" value="60" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Batas Nilai Rekomendasi</label>
+                  <input type="number" id="m-kkm" value="70" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Pelaksanaan Serentak</label>
+                <input type="text" id="m-jadwal" placeholder="Contoh: Sesi 1 - 09.00 WITA" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
+              </div>
+              <button onclick="saveMasterSettings()" id="btn-save-settings" class="sd-btn-primary w-full font-extrabold py-3 rounded-2xl text-sm transition">
+                Simpan Pengaturan Serentak
               </button>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Atau Upload Massal via CSV:</label>
-              <input type="file" id="csv-pengajar" accept=".csv" onchange="handleCSVUpload(event)" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+            <div class="sd-card rounded-3xl p-6 space-y-4 border-emerald-200 shadow-[0_5px_0_#bbf7d0]">
+              <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                <i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-600"></i> Upload Hasil Tes Pengajar
+              </h3>
+              <p class="text-xs text-slate-600">Input satuan atau unggah CSV (Nama,NIK,Asal Sekolah,Mapel,Nilai,Status).</p>
+
+              <div class="space-y-3 border-b-2 border-slate-100 pb-4">
+                <input type="text" id="mp-nama" placeholder="Nama Pengajar" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="text" id="mp-nik" placeholder="NIK" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
+                  <input list="list-sekolah" id="mp-sekolah" placeholder="Asal Sekolah" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 text-xs">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="mp-mapel" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white">
+                    <option value="Matematika">Matematika</option>
+                    <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                  </select>
+                  <input type="number" id="mp-nilai" placeholder="Nilai" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs">
+                  <select id="mp-status" class="px-3 py-2 rounded-xl border-2 border-slate-200 text-xs bg-white">
+                    <option value="LULUS SELEKSI">LULUS</option>
+                    <option value="CADANGAN">CADANGAN</option>
+                    <option value="TIDAK LULUS">TIDAK LULUS</option>
+                  </select>
+                </div>
+                <button onclick="uploadSinglePengajar()" class="sd-btn-leaf w-full font-extrabold py-2.5 rounded-xl text-xs transition">
+                  + Tambah Hasil Tes Pengajar
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Massal via CSV:</label>
+                <input type="file" id="csv-pengajar" accept=".csv" onchange="handleCSVUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200">
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
-  <!-- DATALIST SEKOLAH DARI SHEET DATA -->
   <datalist id="list-sekolah"></datalist>
 
-  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
-    &copy; 2026 Sistem Bimbingan Belajar Sekolah Dasar Kota Manado • Terintegrasi Google Workspace & GitHub
-  </footer>
-
 <script>
-  // =========================================================================
-  // KONFIGURASI URL GOOGLE APPS SCRIPT ANDA
-  // =========================================================================
   const GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+
+  const TAB_TITLES = {
+    'dashboard': 'Dashboard',
+    'pengajar': 'Pendaftaran Calon Pengajar',
+    'siswa': 'Pendaftaran Calon Siswa & Pre-Tes',
+    'hasil': 'Hasil Pendaftaran',
+    'hasil-pengajar': 'Hasil Tes Pengajar',
+    'master': 'Akses Kontrol Master'
+  };
 
   let appState = {
     sekolah: [],
@@ -469,9 +555,21 @@
   let timerInterval = null;
   let currentSiswa = null;
 
-  // =========================================================================
-  // BANK SOAL PRE-TEST DARI FILE WORD (MATEMATIKA & BAHASA INDONESIA)
-  // =========================================================================
+  async function postToGAS(payload) {
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
+      throw new Error('URL Google Apps Script (GAS_WEB_APP_URL) di index.html belum diisi.');
+    }
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+    const text = await res.text();
+    return JSON.parse(text);
+  }
+
   const BANK_SOAL = {
     "Matematika": [
       { no: 1, q: "Hasil dari 4.512 + 2.174 – 895 adalah . . . .", opts: { A: "3.233", B: "5.781", C: "5.791", D: "6.323" }, ans: ["C"] },
@@ -488,10 +586,10 @@
       { no: 12, q: "Pak Roni mempunyai 2 gulungan tali dengan panjang masing-masing 6 m dan 50 dm. Jika tali tersebut digunakan 750 cm untuk mengikat sayuran, maka sisa tali Pak Roni adalah . . . .", opts: { A: "1.400 cm", B: "650 cm", C: "450 cm", D: "350 cm" }, ans: ["D"] },
       { no: 13, q: "Sebidang kebun berbentuk persegi panjang. Panjang kebun 50 meter dan lebar 35 meter. Di sekeliling kebun tersebut akan ditanami pohon lantoro dengan jarak setiap pohon 5 meter. Banyaknya pohon lantoro yang ditanam di sekeliling kebun tersebut adalah….", opts: { A: "17 pohon", B: "34 pohon", C: "35 pohon", D: "85 pohon" }, ans: ["B"] },
       { no: 14, q: "Pak Faiz mempunyai sepetak sawah berbentuk persegi panjang. Jika panjang sawah 15 m dan lebarnya 8 m, berapa luas sawah tersebut?", opts: { A: "23 m²", B: "46 m²", C: "60 m²", D: "120 m²" }, ans: ["D"] },
-      { no: 15, q: "Perhatikan gambar berikut!<br><svg viewBox='0 0 360 75' class='w-full max-w-md my-3 bg-slate-50 p-2 rounded-xl border'><path d='M20 55 L50 15 L80 55' fill='none' stroke='#1e293b' stroke-width='2.5'/><text x='42' y='70' font-size='12'>(a)</text><path d='M115 55 Q140 10 165 55' fill='none' stroke='#1e293b' stroke-width='2.5'/><text x='132' y='70' font-size='12'>(b)</text><path d='M200 55 L200 15 L245 55' fill='none' stroke='#1e293b' stroke-width='2.5'/><text x='212' y='70' font-size='12'>(c)</text><circle cx='305' cy='35' r='20' fill='none' stroke='#1e293b' stroke-width='2.5'/><text x='297' y='70' font-size='12'>(d)</text></svg>Gambar manakah yang membentuk sudut?", opts: { A: "(a), (b)", B: "(a), (d)", C: "(a), (c)", D: "(b), (c)" }, ans: ["C"] },
+      { no: 15, q: "Perhatikan gambar berikut!<br><svg viewBox='0 0 360 75' class='w-full max-w-md my-3 bg-sky-50 p-2 rounded-2xl border-2 border-sky-200'><path d='M20 55 L50 15 L80 55' fill='none' stroke='#0f172a' stroke-width='2.5'/><text x='42' y='70' font-size='12'>(a)</text><path d='M115 55 Q140 10 165 55' fill='none' stroke='#0f172a' stroke-width='2.5'/><text x='132' y='70' font-size='12'>(b)</text><path d='M200 55 L200 15 L245 55' fill='none' stroke='#0f172a' stroke-width='2.5'/><text x='212' y='70' font-size='12'>(c)</text><circle cx='305' cy='35' r='20' fill='none' stroke='#0f172a' stroke-width='2.5'/><text x='297' y='70' font-size='12'>(d)</text></svg>Gambar manakah yang membentuk sudut?", opts: { A: "(a), (b)", B: "(a), (d)", C: "(a), (c)", D: "(b), (c)" }, ans: ["C"] },
       { no: 16, q: "Perhatikan pernyataan berikut!<br>• Sisi-sisi yang berhadapan sejajar dan sama panjang<br>• Semua sudutnya siku-siku<br>• Diagonalnya membagi menjadi dua segitiga<br>• Kedua diagonalnya sama panjang<br>Pernyataan di atas merupakan sifat-sifat bangun ... .", opts: { A: "persegi", B: "segitiga", C: "trapesium", D: "persegi panjang" }, ans: ["D"] },
-      { no: 17, q: "Perhatikan data Piktogram Jumlah buku bacaan siswa kelas 5 (Keterangan: 1 gambar buku = 5 buku):<br><div class='my-2 p-3 bg-slate-50 rounded-xl border text-xs space-y-1'><div>• Anton : 📕 (1 gambar)</div><div>• Riska : 📕📕📕📕📕 (5 gambar)</div><div>• Dimas : 📕📕 (2 gambar)</div><div>• Kevin : 📕📕📕📕 (4 gambar)</div><div>• Ayu : 📕📕📕 (3 gambar)</div></div>Banyak buku bacaan yang dimiliki Ayu adalah ... .", opts: { A: "3", B: "9", C: "15", D: "20" }, ans: ["C"] },
-      { no: 18, q: "Perhatikan tabel Data tinggi badan siswa kelas VI berikut:<br><table class='my-2 text-xs border border-slate-300'><thead><tr class='bg-slate-100'><th class='border px-3 py-1'>Tinggi Badan (cm)</th><th class='border px-3 py-1'>Banyak Siswa</th></tr></thead><tbody><tr><td class='border px-3 py-1'>160</td><td class='border px-3 py-1'>6</td></tr><tr><td class='border px-3 py-1'>150</td><td class='border px-3 py-1'>12</td></tr><tr><td class='border px-3 py-1'>140</td><td class='border px-3 py-1'>10</td></tr><tr><td class='border px-3 py-1'>130</td><td class='border px-3 py-1'>6</td></tr><tr><td class='border px-3 py-1'>125</td><td class='border px-3 py-1'>1</td></tr></tbody></table>Selisih banyaknya siswa tertinggi dan terendah adalah….", opts: { A: "35 siswa", B: "12 siswa", C: "7 siswa", D: "5 siswa" }, ans: ["D"] },
+      { no: 17, q: "Perhatikan data Piktogram Jumlah buku bacaan siswa kelas 5 (Keterangan: 1 gambar buku = 5 buku):<br><div class='my-2 p-3 bg-amber-50 rounded-2xl border-2 border-amber-200 text-xs space-y-1'><div>• Anton : 📕 (1 gambar)</div><div>• Riska : 📕📕📕📕📕 (5 gambar)</div><div>• Dimas : 📕📕 (2 gambar)</div><div>• Kevin : 📕📕📕📕 (4 gambar)</div><div>• Ayu : 📕📕📕 (3 gambar)</div></div>Banyak buku bacaan yang dimiliki Ayu adalah ... .", opts: { A: "3", B: "9", C: "15", D: "20" }, ans: ["C"] },
+      { no: 18, q: "Perhatikan tabel Data tinggi badan siswa kelas VI berikut:<br><table class='my-2 text-xs border-2 border-sky-200'><thead><tr class='bg-sky-100'><th class='border px-3 py-1'>Tinggi Badan (cm)</th><th class='border px-3 py-1'>Banyak Siswa</th></tr></thead><tbody><tr><td class='border px-3 py-1'>160</td><td class='border px-3 py-1'>6</td></tr><tr><td class='border px-3 py-1'>150</td><td class='border px-3 py-1'>12</td></tr><tr><td class='border px-3 py-1'>140</td><td class='border px-3 py-1'>10</td></tr><tr><td class='border px-3 py-1'>130</td><td class='border px-3 py-1'>6</td></tr><tr><td class='border px-3 py-1'>125</td><td class='border px-3 py-1'>1</td></tr></tbody></table>Selisih banyaknya siswa tertinggi dan terendah adalah….", opts: { A: "35 siswa", B: "12 siswa", C: "7 siswa", D: "5 siswa" }, ans: ["D"] },
       { no: 19, q: "Hendra membuat sebuah bangun balok dengan ukuran panjang 5 kubus satuan, lebar 3 kubus satuan, dan tinggi 4 kubus satuan (total 60 kubus satuan). Sebagian kubus satuan sudah disusun seperti pada gambar (terpasang 5 ke kanan + 3 ke atas + 2 ke depan = 10 kubus satuan). Berapa banyak kubus satuan lagi yang diperlukan Hendra untuk membuat bangun balok tersebut?", opts: { A: "24 kubus satuan", B: "50 kubus satuan", C: "60 kubus satuan", D: "94 kubus satuan" }, ans: ["B"] },
       { no: 20, q: "Tabel berikut menunjukkan pekerjaan orang tua siswa di SD Mekar Sari:<br>• Pegawai Negeri: 65 siswa<br>• Petani: 35 siswa<br>• Swasta: 20 siswa<br>• Pengusaha: 10 siswa<br>• TNI: 15 siswa<br>Manakah ciri diagram batang yang tepat untuk menyajikan data di atas?", opts: { A: "Batang tertinggi adalah Petani (65) dan terendah TNI (10)", B: "Batang tertinggi Pegawai Negeri (65), diikuti Petani (35), Swasta (20), TNI (15), dan terendah Pengusaha (10)", C: "Batang Pegawai Negeri dan Petani sama tinggi di angka 50", D: "Batang Pengusaha lebih tinggi daripada TNI" }, ans: ["B"] }
     ],
@@ -519,36 +617,59 @@
     ]
   };
 
-  // =========================================================================
-  // INISIALISASI & NAVIGASI
-  // =========================================================================
   document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
     initApp();
   });
 
+  function toggleSidebar(open) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (open) {
+      sidebar.classList.remove('-translate-x-full');
+      overlay.classList.remove('hidden');
+    } else {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+  }
+
+  function selectTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('tab-' + tabId).classList.remove('hidden');
+    document.getElementById('topbar-title').innerText = TAB_TITLES[tabId] || 'BIMBEL TKA SD';
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.remove('side-active');
+      if (btn.id !== 'nav-master') btn.classList.add('text-slate-700');
+    });
+    const activeBtn = document.getElementById('nav-' + tabId);
+    activeBtn.classList.add('side-active');
+    activeBtn.classList.remove('text-slate-700');
+
+    toggleSidebar(false);
+    if (tabId === 'hasil' || tabId === 'hasil-pengajar') loadResults(false);
+  }
+
   async function initApp() {
-    if (GAS_WEB_APP_URL.includes('PASTE_URL')) {
-      console.warn('URL GAS belum diisi. Menggunakan mode simulasi lokal.');
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) {
       updateDashboardUI();
       return;
     }
     try {
-      const res = await fetch(`${GAS_WEB_APP_URL}?action=init`);
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=init`, { redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'success') {
         appState.sekolah = data.sekolah || [];
-        appState.settings = data.settings || appState.settings;
+        appState.settings = Object.assign(appState.settings, data.settings || {});
         document.getElementById('stat-sekolah').innerText = appState.sekolah.length || 226;
         document.getElementById('stat-pengajar').innerText = data.stats.pengajar;
         document.getElementById('stat-siswa').innerText = data.stats.siswa;
-
-        const datalist = document.getElementById('list-sekolah');
-        datalist.innerHTML = appState.sekolah.map(s => `<option value="${s}">`).join('');
+        document.getElementById('list-sekolah').innerHTML = appState.sekolah.map(s => `<option value="${s}">`).join('');
         updateDashboardUI();
       }
     } catch (e) {
-      console.error('Gagal memuat init:', e);
+      updateDashboardUI();
     }
   }
 
@@ -556,13 +677,12 @@
     const isOpen = appState.settings.status_pendaftaran === 'BUKA';
     const badge = document.getElementById('badge-status-pendaftaran');
     badge.innerHTML = isOpen
-      ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> PENDAFTARAN & TES DIBUKA SERENTAK`
-      : `<span class="w-2 h-2 rounded-full bg-red-400"></span> PENDAFTARAN & TES DITUTUP`;
+      ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> PENDAFTARAN BUKA`
+      : `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> PENDAFTARAN TUTUP`;
 
     document.getElementById('stat-durasi').innerText = `${appState.settings.durasi_menit || 60} Menit`;
     document.getElementById('stat-jadwal').innerText = appState.settings.jadwal_info || 'Serentak Kota Manado';
 
-    // Atur akses menu siswa
     if (!isOpen) {
       document.getElementById('siswa-closed-alert').classList.remove('hidden');
       document.getElementById('siswa-step-1').classList.add('hidden');
@@ -572,52 +692,28 @@
     }
   }
 
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.getElementById('tab-' + tabId).classList.remove('hidden');
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.remove('tab-active');
-      if (btn.id !== 'nav-master') btn.classList.add('text-slate-600');
-    });
-    const activeBtn = document.getElementById('nav-' + tabId);
-    activeBtn.classList.add('tab-active');
-    activeBtn.classList.remove('text-slate-600');
-
-    if (tabId === 'hasil' || tabId === 'hasil-pengajar') {
-      loadResults(false);
-    }
-  }
-
-  // =========================================================================
-  // B. LOGIKA PENDAFTARAN PENGAJAR
-  // =========================================================================
   async function submitPengajar(e) {
     e.preventDefault();
     const btn = document.getElementById('btn-submit-pengajar');
     btn.disabled = true;
     btn.innerText = 'Menyimpan Data...';
 
-    const payload = {
-      action: 'daftar_pengajar',
-      nama: document.getElementById('p-nama').value.trim(),
-      nik: document.getElementById('p-nik').value.trim(),
-      nip: document.getElementById('p-nip').value.trim(),
-      sekolah: document.getElementById('p-sekolah').value.trim(),
-      mapel: document.getElementById('p-mapel').value
-    };
-
     try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
+      const data = await postToGAS({
+        action: 'daftar_pengajar',
+        nama: document.getElementById('p-nama').value.trim(),
+        nik: document.getElementById('p-nik').value.trim(),
+        nip: document.getElementById('p-nip').value.trim(),
+        sekolah: document.getElementById('p-sekolah').value.trim(),
+        mapel: document.getElementById('p-mapel').value
       });
-      const data = await res.json();
       alert(data.message || 'Pendaftaran berhasil!');
-      document.getElementById('form-pengajar').reset();
-      initApp();
+      if (data.status === 'success') {
+        document.getElementById('form-pengajar').reset();
+        initApp();
+      }
     } catch (err) {
-      alert('Terjadi kesalahan koneksi. Silakan coba lagi.');
+      alert('Gagal mengirim pendaftaran: ' + err.message);
     } finally {
       btn.disabled = false;
       btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran Pengajar`;
@@ -625,9 +721,6 @@
     }
   }
 
-  // =========================================================================
-  // C. LOGIKA PRE-TEST SISWA
-  // =========================================================================
   function mulaiTesSiswa(e) {
     e.preventDefault();
     const nama = document.getElementById('s-nama').value.trim();
@@ -637,14 +730,12 @@
     currentSiswa = { nama, sekolah, mapel };
     document.getElementById('ujian-header-nama').innerText = nama;
     document.getElementById('ujian-header-info').innerText = `${sekolah} • Pre-Test ${mapel}`;
-
     renderSoal(mapel);
 
     document.getElementById('siswa-step-1').classList.add('hidden');
     document.getElementById('siswa-step-2').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Mulai Timer
     let totalSeconds = Number(appState.settings.durasi_menit || 60) * 60;
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -654,7 +745,6 @@
       document.getElementById('ujian-timer').innerText = `${m}:${s}`;
       if (totalSeconds <= 0) {
         clearInterval(timerInterval);
-        alert('Waktu habis! Jawaban Anda akan dikirim otomatis.');
         kumpulkanTesSiswa(true);
       }
     }, 1000);
@@ -666,16 +756,16 @@
     container.innerHTML = soalList.map(item => {
       const inputType = item.type === 'multi' ? 'checkbox' : 'radio';
       const optsHtml = Object.entries(item.opts).map(([key, val]) => `
-        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-blue-50/60 hover:border-blue-300 cursor-pointer transition">
-          <input type="${inputType}" name="soal_${item.no}" value="${key}" class="mt-1 w-4 h-4 text-blue-600">
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-200 hover:bg-sky-50 hover:border-sky-300 cursor-pointer transition">
+          <input type="${inputType}" name="soal_${item.no}" value="${key}" class="mt-1 w-4 h-4 text-sky-600">
           <span class="text-sm text-slate-700"><b class="text-slate-900">${key}.</b> ${val}</span>
         </label>
       `).join('');
 
       return `
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="sd-card p-6 rounded-3xl">
           <div class="flex items-start gap-3 mb-4">
-            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0">${item.no}</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-400 border-2 border-amber-500 text-slate-900 font-display font-bold text-sm flex items-center justify-center shrink-0">${item.no}</span>
             <div class="text-sm sm:text-base text-slate-800 leading-relaxed">${item.q}</div>
           </div>
           <div class="space-y-2 pl-0 sm:pl-11">${optsHtml}</div>
@@ -685,12 +775,11 @@
   }
 
   async function kumpulkanTesSiswa(autoSubmit = false) {
-    if (!autoSubmit && !confirm('Apakah Anda yakin ingin mengakhiri tes dan mengirim jawaban sekarang?')) return;
-
+    if (!autoSubmit && !confirm('Kirim jawaban Pre-Test sekarang?')) return;
     clearInterval(timerInterval);
     const btn = document.getElementById('btn-kumpulkan-tes');
     btn.disabled = true;
-    btn.innerText = 'Menghitung & Mengirim Nilai...';
+    btn.innerText = 'Mengirim Nilai...';
 
     const soalList = BANK_SOAL[currentSiswa.mapel] || [];
     let benar = 0;
@@ -699,26 +788,26 @@
     soalList.forEach(item => {
       const checked = Array.from(document.querySelectorAll(`input[name="soal_${item.no}"]:checked`)).map(el => el.value).sort();
       jawabanUser[item.no] = checked.join(',');
-      const kunci = [...item.ans].sort().join(',');
-      if (checked.join(',') === kunci) benar++;
+      if (checked.join(',') === [...item.ans].sort().join(',')) benar++;
     });
 
     const skor = Math.round((benar / soalList.length) * 100);
 
     try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'submit_tes_siswa',
-          nama: currentSiswa.nama,
-          sekolah: currentSiswa.sekolah,
-          mapel: currentSiswa.mapel,
-          skor: skor,
-          jawaban: jawabanUser
-        })
+      const data = await postToGAS({
+        action: 'submit_tes_siswa',
+        nama: currentSiswa.nama,
+        sekolah: currentSiswa.sekolah,
+        mapel: currentSiswa.mapel,
+        skor: skor,
+        jawaban: jawabanUser
       });
-      const data = await res.json();
-      
+      if (data.status === 'error') {
+        alert(data.message);
+        btn.disabled = false;
+        btn.innerText = 'Selesai & Kirim Jawaban';
+        return;
+      }
       document.getElementById('siswa-step-2').classList.add('hidden');
       document.getElementById('siswa-step-3').classList.remove('hidden');
       document.getElementById('hasil-siswa-nama').innerText = `${currentSiswa.nama} — ${currentSiswa.sekolah} (${currentSiswa.mapel})`;
@@ -726,7 +815,7 @@
       document.getElementById('hasil-siswa-rekomendasi').innerText = data.rekomendasi || (skor < 70 ? 'DIREKOMENDASIKAN IKUT BIMBEL' : 'Tuntas');
       initApp();
     } catch (err) {
-      alert('Gagal mengirim ke server. Pastikan koneksi internet stabil.');
+      alert('Gagal mengirim nilai: ' + err.message);
       btn.disabled = false;
       btn.innerText = 'Selesai & Kirim Jawaban';
     }
@@ -736,17 +825,14 @@
     currentSiswa = null;
     document.getElementById('siswa-step-3').classList.add('hidden');
     document.getElementById('siswa-step-1').classList.remove('hidden');
-    switchTab('dashboard');
+    selectTab('dashboard');
   }
 
-  // =========================================================================
-  // D & E. HASIL PENDAFTARAN & HASIL TES PENGAJAR
-  // =========================================================================
   async function loadResults(forceRefresh = false) {
-    if (GAS_WEB_APP_URL.includes('PASTE_URL')) return;
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_URL')) return;
     try {
       const url = `${GAS_WEB_APP_URL}?action=results${forceRefresh ? '&nocache=1' : ''}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'success') {
         appState.results = data;
@@ -762,8 +848,12 @@
   function switchSubHasil(sub) {
     document.getElementById('sub-hasil-siswa').classList.toggle('hidden', sub !== 'siswa');
     document.getElementById('sub-hasil-pengajar').classList.toggle('hidden', sub !== 'pengajar');
-    document.getElementById('sub-btn-siswa').className = sub === 'siswa' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700';
-    document.getElementById('sub-btn-pengajar').className = sub === 'pengajar' ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700';
+    document.getElementById('sub-btn-siswa').className = sub === 'siswa'
+      ? 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-sky-600 text-white shadow-[0_3px_0_#1e40af]'
+      : 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-200';
+    document.getElementById('sub-btn-pengajar').className = sub === 'pengajar'
+      ? 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white shadow-[0_3px_0_#15803d]'
+      : 'px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-100 text-amber-900 border-2 border-amber-200';
   }
 
   function renderTabelSiswa() {
@@ -786,15 +876,15 @@
     tbody.innerHTML = list.map((s, idx) => {
       const isRekom = String(s.rekomendasi).includes('DIREKOMENDASIKAN');
       const badge = isRekom
-        ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⭐ ${s.rekomendasi}</span>`
-        : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ ${s.rekomendasi}</span>`;
+        ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">⭐ ${s.rekomendasi}</span>`
+        : `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ ${s.rekomendasi}</span>`;
       return `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-sky-50/50">
           <td class="p-3.5 text-slate-500">${idx + 1}</td>
           <td class="p-3.5 font-bold text-slate-900">${s.nama}</td>
           <td class="p-3.5 text-slate-600">${s.sekolah}</td>
           <td class="p-3.5 text-slate-600">${s.mapel}</td>
-          <td class="p-3.5 text-center font-extrabold text-blue-600">${s.skor}</td>
+          <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${s.skor}</td>
           <td class="p-3.5">${badge}</td>
         </tr>
       `;
@@ -809,13 +899,13 @@
       return;
     }
     tbody.innerHTML = list.map((p, idx) => `
-      <tr class="hover:bg-slate-50">
+      <tr class="hover:bg-emerald-50/50">
         <td class="p-3.5 text-slate-500">${idx + 1}</td>
         <td class="p-3.5 font-bold text-slate-900">${p.nama}</td>
         <td class="p-3.5 font-mono text-xs text-slate-500">${p.nik}</td>
         <td class="p-3.5 text-slate-600">${p.nip}</td>
         <td class="p-3.5 text-slate-600">${p.sekolah}</td>
-        <td class="p-3.5 font-semibold text-blue-700">${p.mapel}</td>
+        <td class="p-3.5 font-bold text-emerald-700">${p.mapel}</td>
       </tr>
     `).join('');
   }
@@ -825,30 +915,27 @@
     const tbody = document.getElementById('tbody-tes-pengajar');
     if (!list.length) return;
     tbody.innerHTML = list.map((p, idx) => `
-      <tr class="hover:bg-slate-50">
+      <tr class="hover:bg-amber-50/50">
         <td class="p-3.5 text-slate-500">${idx + 1}</td>
         <td class="p-3.5 font-bold text-slate-900">${p.nama}</td>
         <td class="p-3.5 font-mono text-xs text-slate-500">${p.nik}</td>
         <td class="p-3.5 text-slate-600">${p.sekolah}</td>
         <td class="p-3.5 text-slate-600">${p.mapel}</td>
-        <td class="p-3.5 text-center font-extrabold text-blue-600">${p.nilai}</td>
-        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">${p.status}</span></td>
+        <td class="p-3.5 text-center font-display font-bold text-sky-600 text-base">${p.nilai}</td>
+        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">${p.status}</span></td>
       </tr>
     `).join('');
   }
 
-  // =========================================================================
-  // F. AKSES MASTER
-  // =========================================================================
   async function loginMaster(e) {
     e.preventDefault();
     const pwd = document.getElementById('master-pwd-input').value;
+    const btn = document.getElementById('btn-login-master');
+    btn.disabled = true;
+    btn.innerText = 'Memverifikasi...';
+
     try {
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'verify_master', password: pwd })
-      });
-      const data = await res.json();
+      const data = await postToGAS({ action: 'verify_master', password: pwd });
       if (data.status === 'success') {
         appState.masterPassword = pwd;
         document.getElementById('master-login-box').classList.add('hidden');
@@ -858,10 +945,13 @@
         document.getElementById('m-kkm').value = appState.settings.kkm_rekomendasi || 70;
         document.getElementById('m-jadwal').value = appState.settings.jadwal_info || '';
       } else {
-        alert(data.message);
+        alert(data.message || 'Password Master salah.');
       }
     } catch (err) {
-      alert('Gagal verifikasi ke server.');
+      alert('Gagal verifikasi ke server: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Buka Panel Master';
     }
   }
 
@@ -873,18 +963,27 @@
   }
 
   async function saveMasterSettings() {
-    const payload = {
-      action: 'update_settings',
-      password: appState.masterPassword,
-      status_pendaftaran: document.getElementById('m-status').value,
-      durasi_menit: document.getElementById('m-durasi').value,
-      kkm_rekomendasi: document.getElementById('m-kkm').value,
-      jadwal_info: document.getElementById('m-jadwal').value
-    };
-    const res = await fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) });
-    const data = await res.json();
-    alert(data.message);
-    initApp();
+    const btn = document.getElementById('btn-save-settings');
+    btn.disabled = true;
+    btn.innerText = 'Menyimpan...';
+
+    try {
+      const data = await postToGAS({
+        action: 'update_settings',
+        password: appState.masterPassword,
+        status_pendaftaran: document.getElementById('m-status').value,
+        durasi_menit: document.getElementById('m-durasi').value,
+        kkm_rekomendasi: document.getElementById('m-kkm').value,
+        jadwal_info: document.getElementById('m-jadwal').value
+      });
+      alert(data.message);
+      initApp();
+    } catch (err) {
+      alert('Gagal menyimpan pengaturan: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Simpan Pengaturan Serentak';
+    }
   }
 
   async function uploadSinglePengajar() {
@@ -898,13 +997,17 @@
     };
     if (!item.nama || !item.nilai) return alert('Nama dan Nilai wajib diisi!');
 
-    const res = await fetch(GAS_WEB_APP_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'upload_hasil_pengajar', password: appState.masterPassword, data: item })
-    });
-    const data = await res.json();
-    alert(data.message);
-    loadResults(true);
+    try {
+      const data = await postToGAS({
+        action: 'upload_hasil_pengajar',
+        password: appState.masterPassword,
+        data: item
+      });
+      alert(data.message);
+      loadResults(true);
+    } catch (err) {
+      alert('Gagal mengunggah data: ' + err.message);
+    }
   }
 
   function handleCSVUpload(event) {
@@ -912,25 +1015,29 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async function(e) {
-      const lines = e.target.result.split('\n').slice(1).filter(l => l.trim());
-      const items = lines.map(line => {
-        const cols = line.split(',');
-        return {
-          nama: (cols[0] || '').trim(),
-          nik: (cols[1] || '').trim(),
-          sekolah: (cols[2] || '').trim(),
-          mapel: (cols[3] || '').trim(),
-          nilai: (cols[4] || '').trim(),
-          status: (cols[5] || 'LULUS SELEKSI').trim()
-        };
-      });
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'upload_hasil_pengajar', password: appState.masterPassword, data: items })
-      });
-      const data = await res.json();
-      alert(data.message);
-      loadResults(true);
+      try {
+        const lines = e.target.result.split('\n').slice(1).filter(l => l.trim());
+        const items = lines.map(line => {
+          const cols = line.split(',');
+          return {
+            nama: (cols[0] || '').trim(),
+            nik: (cols[1] || '').trim(),
+            sekolah: (cols[2] || '').trim(),
+            mapel: (cols[3] || '').trim(),
+            nilai: (cols[4] || '').trim(),
+            status: (cols[5] || 'LULUS SELEKSI').trim()
+          };
+        });
+        const data = await postToGAS({
+          action: 'upload_hasil_pengajar',
+          password: appState.masterPassword,
+          data: items
+        });
+        alert(data.message);
+        loadResults(true);
+      } catch (err) {
+        alert('Gagal mengunggah CSV: ' + err.message);
+      }
     };
     reader.readAsText(file);
   }
