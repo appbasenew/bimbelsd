@@ -391,7 +391,7 @@
             <p class="text-sm text-slate-600">Ketik atau pilih asal sekolah pada sugesti untuk menampilkan hasil siswa sekolah tersebut.</p>
           </div>
           <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan Data
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan Data Terbaru
           </button>
         </div>
 
@@ -481,7 +481,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="loadResults(true)" class="sd-card px-4 py-2.5 rounded-2xl text-xs font-extrabold text-sky-800 hover:bg-sky-50 flex items-center gap-2">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Segarkan
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkronkan Data Terbaru
             </button>
             <button onclick="downloadRekapanSiswaCSV()" class="sd-btn-leaf px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2">
               <i data-lucide="download" class="w-4 h-4"></i> Download CSV
@@ -507,7 +507,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-rekapan-siswa" class="divide-y divide-slate-100">
-                <tr><td colspan="4" class="p-6 text-center text-slate-400">Memuat rekapan calon siswa...</td></tr>
+                <tr><td colspan="4" class="p-6 text-center text-slate-400">Memuat rekapan calon siswa terbaru...</td></tr>
               </tbody>
             </table>
           </div>
@@ -795,9 +795,6 @@
     };
   }
 
-  // =========================================================================
-  // KOMPONEN AUTOCOMPLETE SUGESTI DATA SEKOLAH (ANTI TERTUTUP KEYBOARD MOBILE)
-  // =========================================================================
   const AC_CONFIGS = [
     { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah (Ketik & Pilih Sugesti)', placeholder: 'Ketik nama SD...', required: true },
     { id: 'ac-s-sekolah', inputId: 's-sekolah-input', hiddenId: 's-sekolah-val', label: 'Asal Sekolah (Ketik & Pilih Sugesti)', placeholder: 'Ketik nama SD asal kamu...', required: true },
@@ -982,7 +979,7 @@
 
     toggleSidebar(false);
     if (tabId === 'hasil' || tabId === 'hasil-pengajar' || tabId === 'rekapan-siswa') {
-      loadResults(false);
+      loadResults(true);
     }
   }
 
@@ -992,7 +989,7 @@
       return;
     }
     try {
-      const res = await fetch(`${GAS_WEB_APP_URL}?action=init`, { redirect: 'follow' });
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=init&_t=${Date.now()}`, { cache: 'no-store', redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'success') {
         populateSekolahSelects(data.sekolah || []);
@@ -1024,9 +1021,13 @@
       mtkCount = appState.results.pengajar.filter(p => String(p.mapel).toLowerCase().includes('matematika')).length;
     }
 
+    const siswaCount = Array.isArray(appState.results.siswa) && appState.results.siswa.length > 0
+      ? appState.results.siswa.length
+      : appState.stats.siswa;
+
     document.getElementById('stat-pengajar-bindo').innerText = isGasConfigured() ? bindoCount : '-';
     document.getElementById('stat-pengajar-mtk').innerText = isGasConfigured() ? mtkCount : '-';
-    document.getElementById('stat-siswa').innerText = isGasConfigured() ? appState.stats.siswa : '-';
+    document.getElementById('stat-siswa').innerText = isGasConfigured() ? siswaCount : '-';
     document.getElementById('stat-durasi').innerText = `${appState.settings.durasi_menit || 60} Menit`;
     document.getElementById('stat-jadwal').innerText = appState.settings.jadwal_info || 'Serentak Kota Manado';
 
@@ -1294,14 +1295,19 @@
   // =========================================================================
   // HASIL PENDAFTARAN & REKOMENDASI, FILTER SUGESTI SEKOLAH & REKAPAN SISWA
   // =========================================================================
-  async function loadResults(forceRefresh = false) {
+  async function loadResults(forceRefresh = true) {
     if (!isGasConfigured()) return;
     try {
-      const url = `${GAS_WEB_APP_URL}?action=results${forceRefresh ? '&nocache=1' : ''}`;
-      const res = await fetch(url, { redirect: 'follow' });
+      const cacheParam = forceRefresh ? `&nocache=1&_t=${Date.now()}` : `&_t=${Date.now()}`;
+      const res = await fetch(`${GAS_WEB_APP_URL}?action=results${cacheParam}`, { cache: 'no-store', redirect: 'follow' });
       const data = await res.json();
       if (data.status === 'success') {
-        appState.results = data;
+        appState.results = {
+          pengajar: Array.isArray(data.pengajar) ? data.pengajar : [],
+          siswa: Array.isArray(data.siswa) ? data.siswa : [],
+          hasilTesPengajar: Array.isArray(data.hasilTesPengajar) ? data.hasilTesPengajar : []
+        };
+        appState.stats.siswa = appState.results.siswa.length;
         if (data.settings) {
           appState.settings = Object.assign(appState.settings, data.settings);
         }
@@ -1358,7 +1364,7 @@
 
     const statusFilter = document.getElementById('filter-siswa-status').value;
     const list = (appState.results.siswa || [])
-      .filter(item => item.sekolah === selectedSekolah)
+      .filter(item => item && String(item.nama || '').trim() !== '' && item.sekolah === selectedSekolah)
       .map(item => {
         const nilai = ekstrakNilaiSiswa(item);
         const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1));
@@ -1403,7 +1409,8 @@
     });
 
     (appState.results.siswa || []).forEach(item => {
-      const sek = item.sekolah || 'Tanpa Sekolah';
+      if (!item || String(item.nama || '').trim() === '') return;
+      const sek = String(item.sekolah || '').trim() || 'Tanpa Sekolah';
       if (!mapRekap[sek]) {
         mapRekap[sek] = { sekolah: sek, pendaftar: 0, rekomendasi: 0 };
       }
@@ -1483,9 +1490,6 @@
     `).join('');
   }
 
-  // =========================================================================
-  // FUNGSI DOWNLOAD CSV
-  // =========================================================================
   function triggerCSVDownload(filename, headers, rows) {
     const csvLines = [
       headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(','),
@@ -1542,9 +1546,6 @@
     );
   }
 
-  // =========================================================================
-  // AKSES MASTER
-  // =========================================================================
   async function loginMaster(e) {
     e.preventDefault();
     const pwd = document.getElementById('master-pwd-input').value;
@@ -1564,7 +1565,7 @@
         document.getElementById('m-batas-mtk').value = batas.mtk;
         document.getElementById('m-batas-bindo').value = batas.bindo;
         document.getElementById('m-jadwal').value = appState.settings.jadwal_info || '';
-        loadResults(false);
+        loadResults(true);
       } else {
         alert(data.message || 'Password Master salah.');
       }
