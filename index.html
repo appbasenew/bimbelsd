@@ -222,14 +222,9 @@
       <!-- B. PENDAFTARAN CALON PENGAJAR -->
       <section id="tab-pengajar" class="tab-content hidden max-w-2xl">
         <div class="sd-card rounded-3xl p-6 sm:p-8 border-emerald-200 shadow-[0_6px_0_#bbf7d0]">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
-            <div>
-              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
-              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
-            </div>
-            <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
-              <i data-lucide="shield-lock" class="w-4 h-4 text-orange-600"></i> Akses Master
-            </button>
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">👩‍🏫 FORMULIR PENGAJAR</span>
+            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Pengajar</h2>
           </div>
 
           <form id="form-pengajar" onsubmit="submitPengajar(event)" class="space-y-4">
@@ -246,6 +241,17 @@
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1">NIP (Wajib; jika tidak ada isi - atau 0) <span class="text-red-500">*</span></label>
                 <input type="text" id="p-nip" required placeholder="Isi NIP atau '-' atau '0'" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">NUPTK (Wajib) <span class="text-red-500">*</span></label>
+                <input type="text" id="p-nuptk" required placeholder="Masukkan NUPTK" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Nomor WA <span class="text-red-500">*</span></label>
+                <input type="tel" id="p-wa" required pattern="[0-9+ -]{8,20}" placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm">
               </div>
             </div>
 
@@ -275,21 +281,13 @@
           </div>
           <h3 class="text-xl font-bold text-red-900 mb-2">Pendaftaran Calon Siswa Sedang Ditutup</h3>
           <p class="text-sm text-red-700">Pelaksanaan tes dijalankan serentak sesuai jadwal dari Administrator Master.</p>
-          <button type="button" onclick="bukaAksesMasterDariForm()" class="mt-4 px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold inline-flex items-center gap-1.5">
-            <i data-lucide="shield-lock" class="w-4 h-4"></i> Buka Akses Master
-          </button>
         </div>
 
         <div id="siswa-step-1" class="max-w-2xl sd-card rounded-3xl p-6 sm:p-8 border-amber-200 shadow-[0_6px_0_#fde68a]">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
-            <div>
-              <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS & URUTAN TES</span>
-              <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa</h2>
-              <p class="text-sm text-slate-600">Tes akan berjalan berurutan untuk 2 mapel: tentukan mapel mana yang dikerjakan lebih dulu.</p>
-            </div>
-            <button type="button" onclick="bukaAksesMasterDariForm()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
-              <i data-lucide="shield-lock" class="w-4 h-4 text-orange-600"></i> Akses Master
-            </button>
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-200 text-slate-900 text-xs font-extrabold mb-2">🎒 LANGKAH 1 • IDENTITAS & URUTAN TES</span>
+            <h2 class="text-2xl font-bold text-slate-900">Pendaftaran Calon Siswa</h2>
+            <p class="text-sm text-slate-600">Tes akan berjalan berurutan untuk 2 mapel: tentukan mapel mana yang dikerjakan lebih dulu.</p>
           </div>
 
           <form onsubmit="mulaiTesSiswa(event)" class="space-y-4">
@@ -324,7 +322,7 @@
             <label class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 cursor-pointer">
               <input type="checkbox" id="s-bimbel-tahap1" class="mt-1 w-4 h-4 text-amber-600 rounded">
               <div class="text-xs sm:text-sm text-slate-800">
-                <span class="font-extrabold">Sudah mengikuti Bimbel Tahap 1 di SMP NEGERI 1 MANADO</span>
+                <span class="font-extrabold">Sudah mengikuti Bimbel Tahap 1</span>
               </div>
             </label>
 
@@ -460,12 +458,14 @@
                   <th class="p-3.5">Nama Pengajar</th>
                   <th class="p-3.5">NIK</th>
                   <th class="p-3.5">NIP</th>
+                  <th class="p-3.5">NUPTK</th>
+                  <th class="p-3.5">No. WA</th>
                   <th class="p-3.5">Asal Sekolah</th>
                   <th class="p-3.5">Mata Pelajaran</th>
                 </tr>
               </thead>
               <tbody id="tbody-hasil-pengajar" class="divide-y divide-slate-100">
-                <tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data pengajar...</td></tr>
+                <tr><td colspan="8" class="p-6 text-center text-slate-400">Memuat data pengajar...</td></tr>
               </tbody>
             </table>
           </div>
@@ -898,16 +898,6 @@
     document.getElementById('stat-sekolah').innerText = appState.sekolah.length;
   }
 
-  function bukaAksesMasterDariForm() {
-    selectTab('master');
-    if (!appState.masterPassword) {
-      setTimeout(() => {
-        const inp = document.getElementById('master-pwd-input');
-        if (inp) inp.focus();
-      }, 100);
-    }
-  }
-
   const BANK_SOAL = {
     "Matematika": [
       { no: 1, q: "Hasil dari 4.512 + 2.174 – 895 adalah . . . .", opts: { A: "3.233", B: "5.781", C: "5.791", D: "6.323" }, ans: ["C"] },
@@ -1057,6 +1047,8 @@
     const nama = document.getElementById('p-nama').value.trim();
     const nik = document.getElementById('p-nik').value.trim();
     const nip = document.getElementById('p-nip').value.trim();
+    const nuptk = document.getElementById('p-nuptk').value.trim();
+    const noWa = document.getElementById('p-wa').value.trim();
     const sekolah = getSelectedSchool('p-sekolah-val', 'p-sekolah-input');
     const mapel = document.getElementById('p-mapel').value;
 
@@ -1065,6 +1057,12 @@
     }
     if (!nip) {
       return alert('NIP wajib diisi. Jika tidak memiliki NIP, isikan tanda "-" atau "0".');
+    }
+    if (!nuptk) {
+      return alert('NUPTK wajib diisi!');
+    }
+    if (!noWa) {
+      return alert('Nomor WA wajib diisi!');
     }
 
     const btn = document.getElementById('btn-submit-pengajar');
@@ -1077,6 +1075,8 @@
         nama,
         nik,
         nip,
+        nuptk,
+        no_wa: noWa,
         sekolah,
         mapel
       });
@@ -1449,7 +1449,7 @@
     const list = appState.results.pengajar || [];
     const tbody = document.getElementById('tbody-hasil-pengajar');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada calon pengajar terdaftar.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada calon pengajar terdaftar.</td></tr>`;
       return;
     }
     tbody.innerHTML = list.map((p, idx) => `
@@ -1458,6 +1458,8 @@
         <td class="p-3.5 font-bold text-slate-900">${escapeHtml(p.nama)}</td>
         <td class="p-3.5 font-mono text-xs text-slate-500">${escapeHtml(p.nik)}</td>
         <td class="p-3.5 text-slate-600">${escapeHtml(p.nip)}</td>
+        <td class="p-3.5 font-mono text-xs text-slate-600">${escapeHtml(p.nuptk || '-')}</td>
+        <td class="p-3.5 text-slate-600">${escapeHtml(p.no_wa || p.wa || '-')}</td>
         <td class="p-3.5 text-slate-600">${escapeHtml(p.sekolah)}</td>
         <td class="p-3.5 font-bold text-emerald-700">${escapeHtml(p.mapel)}</td>
       </tr>
@@ -1526,8 +1528,8 @@
     const list = appState.results.pengajar || [];
     triggerCSVDownload(
       'data_calon_pengajar_bimbel_manado.csv',
-      ['No', 'Nama Pengajar', 'NIK', 'NIP', 'Asal Sekolah', 'Mata Pelajaran'],
-      list.map((p, i) => [i + 1, p.nama, p.nik, p.nip, p.sekolah, p.mapel])
+      ['No', 'Nama Pengajar', 'NIK', 'NIP', 'NUPTK', 'No. WA', 'Asal Sekolah', 'Mata Pelajaran'],
+      list.map((p, i) => [i + 1, p.nama, p.nik, p.nip, p.nuptk || '', p.no_wa || p.wa || '', p.sekolah, p.mapel])
     );
   }
 
