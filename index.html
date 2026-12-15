@@ -121,6 +121,50 @@
     .ui-toast--error   { border-color: #fca5a5; box-shadow: 0 12px 24px -10px rgba(220, 38, 38, 0.22), 0 4px 0 #fca5a5; }
     .ui-toast--warning { border-color: #fde047; box-shadow: 0 12px 24px -10px rgba(202, 138, 4, 0.22), 0 4px 0 #fde047; }
     .ui-toast--info    { border-color: #7dd3fc; box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.22), 0 4px 0 #7dd3fc; }
+/* Styling Pecahan, Gambar Soal & Diagram Batang */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-weight: 700;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+    .soal-img-box {
+      margin: 0.75rem 0;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 1rem;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .soal-table {
+      width: 100%;
+      max-width: 24rem;
+      border-collapse: collapse;
+      margin: 0.65rem 0;
+      font-size: 0.85rem;
+      background: #ffffff;
+    }
+    .soal-table th, .soal-table td {
+      border: 1.5px solid #cbd5e1;
+      padding: 0.45rem 0.75rem;
+      text-align: center;
+    }
+    .soal-table th {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex">
@@ -1055,7 +1099,17 @@
     if (duration > 0) setTimeout(dismiss, duration);
   }
 
+  let activeModalEscHandler = null;
+
+  function clearActiveModalEsc() {
+    if (activeModalEscHandler) {
+      document.removeEventListener('keydown', activeModalEscHandler);
+      activeModalEscHandler = null;
+    }
+  }
+
   function showPopup(message, type = null, customTitle = null) {
+    clearActiveModalEsc();
     const resolvedType = type || detectPopupType(message);
     const cfg = POPUP_STYLES[resolvedType] || POPUP_STYLES.info;
     const backdrop = document.getElementById('ui-modal-backdrop');
@@ -1078,15 +1132,28 @@
     lucide.createIcons({ root: backdrop });
 
     return new Promise(resolve => {
+      let settled = false;
       const closeModal = () => {
+        if (settled) return;
+        settled = true;
+        clearActiveModalEsc();
         backdrop.classList.remove('open');
         resolve(true);
       };
-      document.getElementById('ui-modal-ok-btn').addEventListener('click', closeModal, { once: true });
+      activeModalEscHandler = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeModal();
+        }
+      };
+      document.addEventListener('keydown', activeModalEscHandler);
+      const okBtn = document.getElementById('ui-modal-ok-btn');
+      if (okBtn) okBtn.addEventListener('click', closeModal, { once: true });
     });
   }
 
   function showConfirmPopup(message, title = 'Konfirmasi Tindakan') {
+    clearActiveModalEsc();
     const cfg = POPUP_STYLES.warning;
     const backdrop = document.getElementById('ui-modal-backdrop');
     const iconBox = document.getElementById('ui-modal-icon');
@@ -1111,12 +1178,25 @@
     lucide.createIcons({ root: backdrop });
 
     return new Promise(resolve => {
+      let settled = false;
       const finish = (choice) => {
+        if (settled) return;
+        settled = true;
+        clearActiveModalEsc();
         backdrop.classList.remove('open');
         resolve(choice);
       };
-      document.getElementById('ui-modal-cancel-btn').addEventListener('click', () => finish(false), { once: true });
-      document.getElementById('ui-modal-confirm-btn').addEventListener('click', () => finish(true), { once: true });
+      activeModalEscHandler = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(false);
+        }
+      };
+      document.addEventListener('keydown', activeModalEscHandler);
+      const cancelBtn = document.getElementById('ui-modal-cancel-btn');
+      const confirmBtn = document.getElementById('ui-modal-confirm-btn');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => finish(false), { once: true });
+      if (confirmBtn) confirmBtn.addEventListener('click', () => finish(true), { once: true });
     });
   }
 
@@ -1445,7 +1525,7 @@
     }
 
     listEl.innerHTML = matches.map(sek => `
-      <button type="button" onclick="chooseSchoolSuggestion('${acId}', '${escapeHtml(sek).replace(/'/g, "\'")}')"
+      <button type="button" data-sekolah="${escapeHtml(sek)}" onclick="chooseSchoolSuggestion('${acId}', this.dataset.sekolah)"
         class="w-full text-left px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-900 transition">
         🏫 ${escapeHtml(sek)}
       </button>
@@ -1475,13 +1555,378 @@
     document.getElementById('stat-sekolah').innerText = appState.sekolah.length;
   }
 
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
+  function svgSudutSoal15() {
+    return `
+      <div class="soal-img-box">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 items-center text-center">
+          <div class="flex flex-col items-center gap-1">
+            <svg viewBox="0 0 110 75" class="w-24 h-16">
+              <rect x="10" y="10" width="90" height="50" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            </svg>
+            <span class="text-xs font-bold text-slate-700">(a)</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <svg viewBox="0 0 110 75" class="w-24 h-16">
+              <path d="M12,12 L88,12 C96,12 102,22 102,37 C102,52 96,62 88,62 L12,62 C22,52 22,22 12,12 Z" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            </svg>
+            <span class="text-xs font-bold text-slate-700">(b)</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <svg viewBox="0 0 110 75" class="w-24 h-16">
+              <polygon points="10,28 65,28 65,12 100,37 65,62 65,46 10,46" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            </svg>
+            <span class="text-xs font-bold text-slate-700">(c)</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <svg viewBox="0 0 110 75" class="w-24 h-16">
+              <path d="M88,12 A45,30 0 1,0 88,62 L58,37 Z" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            </svg>
+            <span class="text-xs font-bold text-slate-700">(d)</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function svgPiktografSoal17() {
+    const bukuIcon = `
+      <svg viewBox="0 0 28 32" class="w-6 h-7 inline-block shrink-0">
+        <rect x="4" y="3" width="20" height="25" rx="2" fill="#b47b44" stroke="#78350f" stroke-width="1.5"/>
+        <rect x="8" y="6" width="12" height="7" rx="1" fill="#fef3c7"/>
+        <line x1="4" y1="26" x2="24" y2="26" stroke="#fffbeb" stroke-width="2"/>
+      </svg>`;
+    const rows = [
+      { nama: 'Anton', count: 1 },
+      { nama: 'Riska', count: 5 },
+      { nama: 'Dimas', count: 2 },
+      { nama: 'Kevin', count: 4 },
+      { nama: 'Ayu', count: 3 }
+    ];
+    return `
+      <div class="soal-img-box w-full max-w-md">
+        <div class="text-center font-bold text-xs sm:text-sm text-slate-800 mb-2">Jumlah buku bacaan siswa kelas 5</div>
+        <table class="w-full border-collapse text-xs sm:text-sm bg-white">
+          <thead>
+            <tr class="bg-stone-100 text-slate-800">
+              <th class="border border-slate-300 px-3 py-2 text-center w-28">Nama Siswa</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">Jumlah Buku Bacaan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="border border-slate-300 px-3 py-2 text-center font-semibold">${r.nama}</td>
+                <td class="border border-slate-300 px-3 py-2">
+                  <div class="flex flex-wrap gap-2">${bukuIcon.repeat(r.count)}</div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="mt-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+          <span>Keterangan :</span> ${bukuIcon} <span>= 5 buku</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function svgBalokKubusSoal19() {
+    // Balok ukuran 5 x 2 x 4 = 40 kubus (atau 5 x 3 x 4 = 60 kubus; kunci jawaban B = 50 kubus satuan dari total 60 - 10 terpasang)
+    return `
+      <div class="soal-img-box">
+        <svg viewBox="0 0 320 235" class="w-72 sm:w-80 h-auto">
+          <!-- Rangka Balok Luar (5 panjang x 3 lebar x 4 tinggi = 60 kubus, terpasang 10 kubus, sisa 50 kubus) -->
+          <!-- Sisi belakang rangka -->
+          <line x1="75" y1="25" x2="295" y2="25" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="75" y1="25" x2="75" y2="165" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="295" y1="25" x2="295" y2="165" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="75" y1="165" x2="295" y2="165" stroke="#b91c1c" stroke-width="2.5"/>
+          <!-- Garis miring kedalaman (lebar 3 kubus) -->
+          <line x1="15" y1="70" x2="75" y2="25" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="235" y1="70" x2="295" y2="25" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="235" y1="210" x2="295" y2="165" stroke="#b91c1c" stroke-width="2.5"/>
+
+          <!-- Tumpukan Kubus Satuan Terpasang (10 kubus: kolom belakang kiri tinggi 4, alas depan 3 ke depan, alas kanan 4 ke kanan) -->
+          <!-- Kolom vertikal kiri belakang (4 kubus) -->
+          <g stroke="#1e293b" stroke-width="1.5">
+            <!-- Kubus 4 (paling atas) -->
+            <polygon points="55,32 99,32 99,67 55,67" fill="#ffffff"/>
+            <polygon points="55,32 75,17 119,17 99,32" fill="#f8fafc"/>
+            <polygon points="99,32 119,17 119,52 99,67" fill="#cbd5e1"/>
+            <!-- Kubus 3 -->
+            <polygon points="55,67 99,67 99,102 55,102" fill="#ffffff"/>
+            <polygon points="99,67 119,52 119,87 99,102" fill="#cbd5e1"/>
+            <!-- Kubus 2 -->
+            <polygon points="55,102 99,102 99,137 55,137" fill="#ffffff"/>
+            <polygon points="99,102 119,87 119,122 99,137" fill="#cbd5e1"/>
+            <!-- Kubus 1 (dasar pojok belakang kiri) -->
+            <polygon points="55,137 99,137 99,172 55,172" fill="#ffffff"/>
+            <polygon points="99,137 119,122 119,157 99,172" fill="#cbd5e1"/>
+
+            <!-- Baris alas ke kanan (4 kubus tambahan: total 5 kubus sepanjang panjang balok) -->
+            ${[0, 1, 2, 3].map(i => {
+              const x = 99 + i * 44;
+              return `
+                <polygon points="${x},137 ${x+44},137 ${x+44},172 ${x},172" fill="#ffffff"/>
+                <polygon points="${x},137 ${x+20},122 ${x+64},122 ${x+44},137" fill="#f8fafc"/>
+                <polygon points="${x+44},137 ${x+64},122 ${x+64},157 ${x+44},172" fill="#cbd5e1"/>
+              `;
+            }).join('')}
+
+            <!-- Baris alas ke depan kiri (2 kubus ke depan: total 3 kubus sepanjang lebar balok) -->
+            ${[1, 2].map(j => {
+              const dx = -20 * j;
+              const dy = 15 * j;
+              const x = 55 + dx;
+              const y = 137 + dy;
+              return `
+                <polygon points="${x},${y} ${x+44},${y} ${x+44},${y+35} ${x},${y+35}" fill="#ffffff"/>
+                <polygon points="${x},${y} ${x+20},${y-15} ${x+64},${y-15} ${x+44},${y}" fill="#f8fafc"/>
+                <polygon points="${x+44},${y} ${x+64},${y-15} ${x+64},${y+20} ${x+44},${y+35}" fill="#cbd5e1"/>
+              `;
+            }).join('')}
+          </g>
+
+          <!-- Sisi depan rangka balok -->
+          <rect x="15" y="70" width="220" height="140" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+        </svg>
+        <div class="text-[11px] text-slate-500 text-center mt-1">Ukuran kerangka balok: 5 × 3 × 4 = 60 kubus satuan (terpasang 10 kubus satuan)</div>
+      </div>
+    `;
+  }
+
+  function svgDiagramBatangSoal20(values) {
+    // Urutan kategori sesuai chart1-chart4 di dokumen: Pegawai negeri, TNI, Swasta, Pengusaha, Petani
+    const labels = ['Peg. Negeri', 'TNI', 'Swasta', 'Pengusaha', 'Petani'];
+    const maxVal = 70;
+    const chartH = 110;
+    const barW = 24;
+    const gap = 16;
+    const startX = 36;
+
+    const gridLines = [0, 10, 20, 30, 40, 50, 60, 70].map(v => {
+      const y = 125 - (v / maxVal) * chartH;
+      return `
+        <line x1="30" y1="${y}" x2="235" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="26" y="${y + 3}" text-anchor="end" font-size="8" fill="#64748b">${v}</text>
+      `;
+    }).join('');
+
+    const bars = values.map((val, idx) => {
+      const h = (val / maxVal) * chartH;
+      const x = startX + idx * (barW + gap);
+      const y = 125 - h;
+      return `
+        <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="#0284c7" rx="2"/>
+        <text x="${x + barW / 2}" y="${y - 3}" text-anchor="middle" font-size="8" font-weight="bold" fill="#0f172a">${val}</text>
+        <text x="${x + barW / 2}" y="137" text-anchor="middle" font-size="7.5" fill="#334155">${labels[idx]}</text>
+      `;
+    }).join('');
+
+    return `
+      <div class="mt-1.5 bg-white p-2 rounded-xl border border-slate-200 inline-block max-w-full overflow-x-auto">
+        <svg viewBox="0 0 245 148" class="w-60 sm:w-64 h-auto">
+          ${gridLines}
+          <line x1="30" y1="15" x2="30" y2="125" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="30" y1="125" x2="235" y2="125" stroke="#64748b" stroke-width="1.2"/>
+          ${bars}
+        </svg>
+      </div>
+    `;
+  }
+
   const BANK_SOAL = {
     "Matematika": [
-      { no: 1, q: "Hasil dari 4.512 + 2.174 – 895 adalah . . . .", opts: { A: "3.233", B: "5.781", C: "5.791", D: "6.323" }, ans: ["C"] },
-      { no: 2, q: "SD Karya Bersama mengadakan acara pengumpulan buku tulis untuk disumbangkan ke panti asuhan. Dalam acara tersebut terkumpul 27 paket dengan masing-masing paket berisi 25 buku. Buku-buku tersebut akan diberikan dengan jumlah yang sama kepada 15 panti asuhan. Berapa banyak buku yang diterima setiap panti asuhan?", opts: { A: "660 buku", B: "45 buku", C: "43 buku", D: "37 buku" }, ans: ["B"] }
+      {
+        no: 1,
+        q: "Hasil dari 4.512 + 2.174 – 895 adalah . . . .",
+        opts: { A: "3.233", B: "5.781", C: "5.791", D: "6.323" },
+        ans: ["C"]
+      },
+      {
+        no: 2,
+        q: "SD Karya Bersama mengadakan acara pengumpulan buku tulis untuk disumbangkan ke panti asuhan. Dalam acara tersebut terkumpul 27 paket dengan masing-masing paket berisi 25 buku. Buku-buku tersebut akan diberikan dengan jumlah yang sama kepada 15 panti asuhan. Berapa banyak buku yang diterima setiap panti asuhan?",
+        opts: { A: "660 buku.", B: "45 buku.", C: "43 buku.", D: "37 buku." },
+        ans: ["B"]
+      },
+      {
+        no: 3,
+        q: "Pak Anton mendapat tugas membersihkan selokan setiap 4 hari sekali, Pak Deni setiap 5 hari sekali, dan Pak Aldi setiap 10 hari sekali. Jika pada tanggal 15 Januari 2026 mereka membersihkan selokan bersama-sama untuk pertama kali, maka tugas membersihkan selokan berikutnya adalah …. ",
+        opts: { A: "3 Februari 2026", B: "4 Februari 2026", C: "5 Februari 2026", D: "6 Februari 2026" },
+        ans: ["B"]
+      },
+      {
+        no: 4,
+        q: "Seorang pedagang akan membuat beberapa parsel dari 40 kaleng biskuit dan 48 dus makanan ringan. Setiap biskuit dan makanan ringan sama banyak untuk setiap parsel. Jika pedagang tersebut ingin membuat parsel sebanyak-banyaknya, maka banyak biskuit yang ada di setiap parsel adalah . . . kaleng",
+        opts: { A: "5", B: "6", C: "8", D: "10" },
+        ans: ["A"]
+      },
+      {
+        no: 5,
+        type: "multi",
+        q: `Berilah tanda centang (✓) pada jawaban yang tepat! <b>Jawaban dapat lebih dari satu.</b><br>Pecahan berikut yang senilai dengan ${frac(12, 15)} adalah ….`,
+        opts: {
+          A: `${frac(4, 5)}`,
+          B: `${frac(16, 20)}`,
+          C: `${frac(20, 30)}`
+        },
+        ans: ["A", "B"]
+      },
+      {
+        no: 6,
+        q: `Bentuk persen dari ${frac(5, 8)} adalah ....`,
+        opts: { A: "58%", B: "62,5%", C: "67%", D: "67,5%" },
+        ans: ["B"]
+      },
+      {
+        no: 7,
+        q: `Urutan 0,5 ; ${frac(2, 3)} ; ${frac(3, 5)} dari yang terkecil adalah ….`,
+        opts: {
+          A: `${frac(2, 3)} ; ${frac(3, 5)} ; 0,5`,
+          B: `${frac(3, 5)} ; 0,5 ; ${frac(2, 3)}`,
+          C: `0,5 ; ${frac(3, 5)} ; ${frac(2, 3)}`,
+          D: `${frac(3, 5)} ; ${frac(2, 3)} ; 0,5`
+        },
+        ans: ["C"]
+      },
+      {
+        no: 8,
+        q: "Ibu membeli 2 liter minyak goreng. Sebanyak 500 ml digunakan untuk menggoreng kerupuk. Berapa ml sisa minyak goreng Ibu?",
+        opts: { A: "2.500 ml", B: "1.500 ml", C: "1.000 ml", D: "500 ml" },
+        ans: ["B"]
+      },
+      {
+        no: 9,
+        q: "Sebuah segitiga memiliki panjang alas 16 cm dan tinggi 8 cm. Berapakah luas segitiga tersebut?",
+        opts: { A: "24 cm²", B: "32 cm²", C: "64 cm²", D: "128 cm²" },
+        ans: ["C"]
+      },
+      {
+        no: 10,
+        q: "Pak Musa menempuh jarak 240 km dengan mengendarai mobil berkecepatan rata-rata 75 km/jam. Jika Pak Musa berangkat pada pukul 07.15, maka ia akan tiba di tempat tujuan pukul ….",
+        opts: { A: "10.12", B: "10.17", C: "10.27", D: "10.37" },
+        ans: ["C"]
+      },
+      {
+        no: 11,
+        q: `Bu Lisa mempunyai persediaan tepung terigu sebanyak 4,5 kg. Sebanyak 2${frac(1, 2)} kg digunakan untuk membuat kue donat dan sebanyak 1${frac(1, 4)} kg untuk membuat kue lapis. Sisa tepung terigu Bu Lisa adalah ....`,
+        opts: {
+          A: `3${frac(3, 4)} kg`,
+          B: `2${frac(1, 2)} kg`,
+          C: `1${frac(1, 4)} kg`,
+          D: `${frac(3, 4)} kg`
+        },
+        ans: ["D"]
+      },
+      {
+        no: 12,
+        q: "Pak Roni mempunyai 2 gulungan tali dengan panjang masing-masing 6 m dan 50 dm. Jika tali tersebut digunakan 750 cm untuk mengikat sayuran, maka sisa tali Pak Roni adalah . . . .",
+        opts: { A: "1.400 cm", B: "650 cm", C: "450 cm", D: "350 cm" },
+        ans: ["D"]
+      },
+      {
+        no: 13,
+        q: "Sebidang kebun berbentuk persegi panjang. Panjang kebun 50 meter dan lebar 35 meter. Di sekeliling kebun tersebut akan ditanami pohon lantoro dengan jarak setiap pohon 5 meter. Banyaknya pohon lantoro yang ditanam di sekeliling kebun tersebut adalah….",
+        opts: { A: "17 pohon", B: "34 pohon", C: "35 pohon", D: "85 pohon" },
+        ans: ["B"]
+      },
+      {
+        no: 14,
+        q: "Pak Faiz mempunyai sepetak sawah berbentuk persegi panjang. Jika panjang sawah 15 m dan lebarnya 8 m, berapa luas sawah tersebut?",
+        opts: { A: "23 m²", B: "46 m²", C: "60 m²", D: "120 m²" },
+        ans: ["D"]
+      },
+      {
+        no: 15,
+        q: `Perhatikan gambar berikut!<br>${svgSudutSoal15()}<br>Gambar manakah yang membentuk sudut?`,
+        opts: { A: "(a), (b)", B: "(a), (d)", C: "(a), (c)", D: "(b), (c)" },
+        ans: ["C"]
+      },
+      {
+        no: 16,
+        q: `Perhatikan pernyataan berikut!
+            <ul class="list-disc pl-5 my-2 space-y-1 text-slate-700">
+              <li>Sisi-sisi yang berhadapan sejajar dan sama panjang</li>
+              <li>Semua sudutnya siku-siku</li>
+              <li>Diagonalnya membagi menjadi dua segitiga</li>
+              <li>Kedua diagonalnya sama panjang</li>
+            </ul>
+            Pernyataan di atas merupakan sifat-sifat bangun ... .`,
+        opts: { A: "persegi", B: "segitiga", C: "trapesium", D: "persegi panjang" },
+        ans: ["D"]
+      },
+      {
+        no: 17,
+        q: `Perhatikan data berikut!<br>${svgPiktografSoal17()}<br>Banyak buku bacaan yang dimiliki Ayu adalah ... .`,
+        opts: { A: "3", B: "9", C: "15", D: "20" },
+        ans: ["C"]
+      },
+      {
+        no: 18,
+        q: `Perhatikan tabel berikut!<br>
+            <div class="font-bold text-xs sm:text-sm text-slate-800 mt-2">Data tinggi badan siswa kelas VI</div>
+            <table class="soal-table">
+              <thead><tr><th>Tinggi badan (cm)</th><th>Banyak siswa</th></tr></thead>
+              <tbody>
+                <tr><td>160</td><td>6</td></tr>
+                <tr><td>150</td><td>12</td></tr>
+                <tr><td>140</td><td>10</td></tr>
+                <tr><td>130</td><td>6</td></tr>
+                <tr><td>125</td><td>1</td></tr>
+              </tbody>
+            </table>
+            Selisih banyaknya siswa tertinggi dan terendah adalah….`,
+        opts: { A: "35 siswa", B: "12 siswa", C: "7 siswa", D: "5 siswa" },
+        ans: ["D"]
+      },
+      {
+        no: 19,
+        q: `Hendra membuat sebuah bangun balok dengan cara menumpuk kubus satuan. Sebagian kubus satuan sudah digunakan untuk membuat bangun balok seperti pada gambar berikut!<br>${svgBalokKubusSoal19()}<br>Berapa banyak kubus satuan lagi yang diperlukan Hendra untuk membuat bangun balok tersebut?`,
+        opts: {
+          A: "24 kubus satuan",
+          B: "50 kubus satuan",
+          C: "60 kubus satuan",
+          D: "94 kubus satuan"
+        },
+        ans: ["B"]
+      },
+      {
+        no: 20,
+        q: `Tabel berikut menunjukkan pekerjaan orang tua siswa di SD Mekar Sari.
+            <table class="soal-table">
+              <thead><tr><th>Pekerjaan</th><th>Banyak Siswa</th></tr></thead>
+              <tbody>
+                <tr><td>Pegawai Negeri</td><td>65</td></tr>
+                <tr><td>Petani</td><td>35</td></tr>
+                <tr><td>Swasta</td><td>20</td></tr>
+                <tr><td>Pengusaha</td><td>10</td></tr>
+                <tr><td>TNI</td><td>15</td></tr>
+              </tbody>
+            </table>
+            Diagram batang yang tepat untuk menyajikan data di atas adalah ....`,
+        opts: {
+          A: `${svgDiagramBatangSoal20([65, 10, 20, 15, 35])}`,
+          B: `${svgDiagramBatangSoal20([65, 15, 20, 10, 35])}`,
+          C: `${svgDiagramBatangSoal20([60, 15, 25, 10, 35])}`,
+          D: `${svgDiagramBatangSoal20([60, 15, 25, 15, 35])}`
+        },
+        ans: ["B"]
+      }
     ],
     "Bahasa Indonesia": [
-      { no: 1, q: "Bacalah teks berikut!<br><i>Hutan Mangrove memiliki tiga fungsi utama, yaitu fungsi fisik, fungsi biologis, dan fungsi sosial ekonomi.</i><br>Ide pokok paragraf di atas adalah … .", opts: { A: "mangrove dapat dijadikan tempat wisata", B: "mangrove sebagai sumber ekonomi warga", C: "mangrove memiliki fungsi sebagai habitat organisme biota laut", D: "fungsi mangrove meliputi fungsi fisik, biologis, dan sosial ekonomi" }, ans: ["D"] }
+      {
+        no: 1,
+        q: "Bacalah teks berikut!<br><i>Hutan Mangrove memiliki tiga fungsi utama, yaitu fungsi fisik, fungsi biologis, dan fungsi sosial ekonomi.</i><br>Ide pokok paragraf di atas adalah … .",
+        opts: {
+          A: "mangrove dapat dijadikan tempat wisata",
+          B: "mangrove sebagai sumber ekonomi warga",
+          C: "mangrove memiliki fungsi sebagai habitat organisme biota laut",
+          D: "fungsi mangrove meliputi fungsi fisik, biologis, dan sosial ekonomi"
+        },
+        ans: ["D"]
+      }
     ]
   };
 
@@ -2108,7 +2553,7 @@
         <td class="p-3.5 font-bold text-slate-900">${escapeHtml(r.sekolah)}</td>
         <td class="p-3.5 text-center font-display font-bold text-sky-700 text-base">${r.pendaftar}</td>
         <td class="p-3.5 text-center">
-          <button type="button" onclick="bukaDaftarRekomendasiSekolah('${escapeHtml(r.sekolah).replace(/'/g, "\'")}')"
+          <button type="button" data-sekolah="${escapeHtml(r.sekolah)}" onclick="bukaDaftarRekomendasiSekolah(this.dataset.sekolah)"
             class="inline-flex items-center justify-center min-w-[2.5rem] px-3 py-1 rounded-full font-display font-bold text-base bg-amber-200 hover:bg-amber-300 text-amber-950 border border-amber-400 transition cursor-pointer"
             title="Klik untuk melihat daftar siswa rekomendasi">
             ${r.rekomendasi}
