@@ -1026,6 +1026,28 @@
                   <input type="number" id="m-batas-bindo" value="70" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
                 </div>
               </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/90 border-2 border-amber-200 space-y-2.5">
+                <label class="block text-xs font-extrabold text-amber-950">Pembatas Alumni Bimbel Tahap 1 (Nilai Rendah)</label>
+                <p class="text-[11px] text-slate-600 leading-snug">Atur penentuan rekomendasi Bimbel Tahap 2 bagi siswa yang sudah mengikuti Bimbel Tahap 1 dan nilainya masih di bawah batas.</p>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Kebijakan Alumni Bimbel Tahap 1</label>
+                  <select id="m-kebijakan-tahap1" onchange="onKebijakanTahap1Change()" class="w-full px-3 py-2 rounded-xl border-2 border-amber-300 text-xs font-bold bg-white text-slate-800 outline-none">
+                    <option value="PRIORITAS_TERAKHIR">🟡 Tetap Rekomendasi (Prioritas Terakhir)</option>
+                    <option value="BATAS_KHUSUS">🟠 Pakai Batas Nilai Khusus Alumni Tahap 1</option>
+                    <option value="TIDAK_REKOMENDASI">🔴 Tidak Direkomendasikan (Sudah Pernah Tahap 1)</option>
+                  </select>
+                </div>
+                <div id="m-tahap1-batas-box" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Batas Khusus MTK (Tahap 1)</label>
+                    <input type="number" id="m-batas-mtk-tahap1" value="55" min="0" max="100" class="w-full px-3 py-2 rounded-xl border-2 border-amber-200 text-xs bg-white font-bold">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Batas Khusus B.Indo (Tahap 1)</label>
+                    <input type="number" id="m-batas-bindo-tahap1" value="55" min="0" max="100" class="w-full px-3 py-2 rounded-xl border-2 border-amber-200 text-xs bg-white font-bold">
+                  </div>
+                </div>
+              </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Pelaksanaan Serentak</label>
                 <input type="text" id="m-jadwal" placeholder="Contoh: Sesi 1 - 09.00 WITA" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm">
@@ -1234,6 +1256,9 @@
       batas_mtk: 70,
       batas_bindo: 70,
       kkm_rekomendasi: 70,
+      kebijakan_tahap1: 'PRIORITAS_TERAKHIR',
+      batas_mtk_tahap1: 55,
+      batas_bindo_tahap1: 55,
       jadwal_info: 'Serentak Kota Manado',
       mapel_aktif: ['Matematika', 'Bahasa Indonesia'],
       mapel_aktif_pengajar: ['Matematika', 'Bahasa Indonesia'],
@@ -1619,6 +1644,26 @@
       .replace(/>/g, '&gt;');
   }
 
+  function getKebijakanTahap1Config() {
+    const modeRaw = String(appState.settings.kebijakan_tahap1 || 'PRIORITAS_TERAKHIR').toUpperCase();
+    const validModes = ['PRIORITAS_TERAKHIR', 'BATAS_KHUSUS', 'TIDAK_REKOMENDASI'];
+    const mode = validModes.includes(modeRaw) ? modeRaw : 'PRIORITAS_TERAKHIR';
+    const mtkKhusus = Number(appState.settings.batas_mtk_tahap1 ?? 55);
+    const bindoKhusus = Number(appState.settings.batas_bindo_tahap1 ?? 55);
+    return {
+      mode,
+      mtkKhusus: Number.isFinite(mtkKhusus) ? mtkKhusus : 55,
+      bindoKhusus: Number.isFinite(bindoKhusus) ? bindoKhusus : 55
+    };
+  }
+
+  function onKebijakanTahap1Change() {
+    const sel = document.getElementById('m-kebijakan-tahap1');
+    const box = document.getElementById('m-tahap1-batas-box');
+    if (!sel || !box) return;
+    box.classList.toggle('hidden', sel.value !== 'BATAS_KHUSUS');
+  }
+
   function getBatasMapel() {
     const fallback = Number(appState.settings.kkm_rekomendasi ?? 70);
     const batasMtk = Number(appState.settings.batas_mtk ?? fallback);
@@ -1629,26 +1674,66 @@
     };
   }
 
-  function evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, sudahBimbelTahap1) {
+  function evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, sudahBimbelTahap1, activeMapels = null) {
     const batas = getBatasMapel();
+    const tahap1Cfg = getKebijakanTahap1Config();
     const mtkNum = Number(nilaiMtk ?? 0);
     const bindoNum = Number(nilaiBindo ?? 0);
-    const kurangMtk = mtkNum < batas.mtk;
-    const kurangBindo = bindoNum < batas.bindo;
 
-    if (!kurangMtk && !kurangBindo) {
+    const cekMtk = !activeMapels || activeMapels.includes('Matematika');
+    const cekBindo = !activeMapels || activeMapels.includes('Bahasa Indonesia');
+
+    const kurangMtkReguler = cekMtk && (mtkNum < batas.mtk);
+    const kurangBindoReguler = cekBindo && (bindoNum < batas.bindo);
+
+    if (!kurangMtkReguler && !kurangBindoReguler) {
       return { isRekom: false, label: 'Tuntas' };
     }
 
+    if (sudahBimbelTahap1) {
+      if (tahap1Cfg.mode === 'TIDAK_REKOMENDASI') {
+        return {
+          isRekom: false,
+          label: 'Tidak Direkomendasikan (Alumni Bimbel Tahap 1)'
+        };
+      }
+      if (tahap1Cfg.mode === 'BATAS_KHUSUS') {
+        const lolosKhususMtk = !cekMtk || (mtkNum >= tahap1Cfg.mtkKhusus);
+        const lolosKhususBindo = !cekBindo || (bindoNum >= tahap1Cfg.bindoKhusus);
+        if (lolosKhususMtk && lolosKhususBindo) {
+          return {
+            isRekom: false,
+            label: 'Tidak Direkomendasikan (Di Atas Batas Khusus Tahap 1)'
+          };
+        }
+        const mapelKhusus = [];
+        if (cekMtk && mtkNum < tahap1Cfg.mtkKhusus) mapelKhusus.push('Matematika');
+        if (cekBindo && bindoNum < tahap1Cfg.bindoKhusus) mapelKhusus.push('B. Indonesia');
+        return {
+          isRekom: true,
+          label: `DIREKOMENDASIKAN IKUT BIMBEL (${mapelKhusus.join(' & ')}) - Alumni Tahap 1 (Di Bawah Batas Khusus)`
+        };
+      }
+    }
+
     const mapelKurang = [];
-    if (kurangMtk) mapelKurang.push('Matematika');
-    if (kurangBindo) mapelKurang.push('B. Indonesia');
+    if (kurangMtkReguler) mapelKurang.push('Matematika');
+    if (kurangBindoReguler) mapelKurang.push('B. Indonesia');
 
     const prioritasNote = sudahBimbelTahap1 ? ' - Prioritas Terakhir (Tahap 1)' : '';
     return {
       isRekom: true,
       label: `DIREKOMENDASIKAN IKUT BIMBEL (${mapelKurang.join(' & ')})${prioritasNote}`
     };
+  }
+
+  function inferMapelDiikutiSiswa(item) {
+    const rawMapel = String(item?.mapel || '').toLowerCase();
+    const hasMtk = rawMapel.includes('matematika') || rawMapel.includes('mtk');
+    const hasBindo = rawMapel.includes('indonesia') || rawMapel.includes('bindo');
+    if (hasMtk && !hasBindo) return ['Matematika'];
+    if (hasBindo && !hasMtk) return ['Bahasa Indonesia'];
+    return null;
   }
 
   function ekstrakNilaiSiswa(item) {
@@ -1684,7 +1769,7 @@
 
   const AC_CONFIGS = [
     { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah', placeholder: 'Ketik nama SD...', required: true },
-    { id: 'ac-s-sekolah', inputId: 's-sekolah-input', hiddenId: 's-sekolah-val', label: 'Asal Sekolah', placeholder: 'Ketik nama SD asal kamu...', required: true },
+    { id: 'ac-s-sekolah', inputId: 's-sekolah-input', hiddenId: 's-sekolah-val', label: 'Asal Sekolah (Khusus SD Negeri / Inpres)', placeholder: 'Ketik nama SD Negeri atau SD Inpres...', required: true },
     { id: 'ac-filter-siswa-sekolah', inputId: 'filter-siswa-sekolah-input', hiddenId: 'filter-siswa-sekolah-val', label: 'Cari & Pilih Asal Sekolah', placeholder: 'Ketik nama SD untuk melihat hasil...', required: false, onSelect: () => renderTabelSiswa() },
     { id: 'ac-mp-sekolah', inputId: 'mp-sekolah-input', hiddenId: 'mp-sekolah-val', label: '', placeholder: 'Ketik asal sekolah...', required: false }
   ];
@@ -1744,9 +1829,13 @@
       if (cfg.onSelect) cfg.onSelect('');
     }
 
-    const matches = (appState.sekolah || []).filter(s => s.toLowerCase().includes(q)).slice(0, 30);
+    const pool = getSekolahListByRole(acId);
+    const matches = pool.filter(s => s.toLowerCase().includes(q)).slice(0, 30);
     if (!matches.length) {
-      listEl.innerHTML = `<div class="px-4 py-2.5 text-xs text-slate-400">Sekolah tidak ditemukan di data Spreadsheet.</div>`;
+      const msgEmpty = acId === 'ac-s-sekolah'
+        ? 'Sekolah Negeri / Inpres tidak ditemukan di data Spreadsheet.'
+        : 'Sekolah tidak ditemukan di data Spreadsheet.';
+      listEl.innerHTML = `<div class="px-4 py-2.5 text-xs text-slate-400">${msgEmpty}</div>`;
       listEl.classList.remove('hidden');
       return;
     }
@@ -1769,12 +1858,29 @@
     if (cfg.onSelect) cfg.onSelect(sekolahName);
   }
 
+  function isSekolahNegeri(namaSekolah) {
+    const s = String(namaSekolah || '').trim();
+    if (!s) return false;
+    return /\b(negeri|inpres)\b/i.test(s);
+  }
+
+  function getSekolahListByRole(acId) {
+    const allSekolah = appState.sekolah || [];
+    if (acId === 'ac-s-sekolah') {
+      return allSekolah.filter(isSekolahNegeri);
+    }
+    return allSekolah;
+  }
+
   function getSelectedSchool(hiddenId, inputId) {
     const hVal = (document.getElementById(hiddenId)?.value || '').trim();
     if (hVal) return hVal;
     const iVal = (document.getElementById(inputId)?.value || '').trim();
-    const exactMatch = (appState.sekolah || []).find(s => s.toLowerCase() === iVal.toLowerCase());
-    return exactMatch || '';
+    if (!iVal) return '';
+    const pool = hiddenId === 's-sekolah-val' ? getSekolahListByRole('ac-s-sekolah') : (appState.sekolah || []);
+    const exactMatch = pool.find(s => s.toLowerCase() === iVal.toLowerCase());
+    if (exactMatch) return exactMatch;
+    return hiddenId === 'p-sekolah-val' ? iVal : '';
   }
 
   function populateSekolahSelects(list) {
@@ -2326,7 +2432,11 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
     const mapel = document.getElementById('p-mapel').value;
 
     if (!sekolah) {
-      return showPopup('Silakan ketik dan pilih Asal Sekolah dari daftar sugesti!', 'warning');
+      const rawSek = (document.getElementById('p-sekolah-input')?.value || '').trim();
+      sekolah = rawSek;
+    }
+    if (!sekolah) {
+      return showPopup('Silakan ketik atau isi Asal Sekolah terlebih dahulu!', 'warning');
     }
     if ((appState.settings.status_pendaftaran_pengajar || 'BUKA') !== 'BUKA') {
       return showPopup('Pendaftaran Calon Pengajar sedang ditutup oleh Administrator Master.', 'error');
@@ -2385,7 +2495,10 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       return showPopup(`NISN harus tepat 10 digit angka (saat ini ${nisn.length} digit).`, 'error');
     }
     if (!sekolah) {
-      return showPopup('Silakan ketik dan pilih Asal Sekolah dari daftar sugesti!', 'warning');
+      return showPopup('Pendaftaran Calon Siswa khusus Sekolah Negeri (Negeri dan Inpres). Silakan pilih SD Negeri atau SD Inpres dari daftar sugesti!', 'warning');
+    }
+    if (!isSekolahNegeri(sekolah)) {
+      return showPopup('Maaf, pendaftaran Calon Siswa hanya diperbolehkan untuk Sekolah Negeri (Negeri dan Inpres).', 'error');
     }
     if (!chosenMapel || !activeMapel.includes(chosenMapel)) {
       return showPopup('Silakan pilih mata pelajaran tes terlebih dahulu!', 'warning');
@@ -2518,15 +2631,9 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
     const nilaiBindo = s1.mapel === 'Bahasa Indonesia' ? s1.skor : (s2 && s2.mapel === 'Bahasa Indonesia' ? s2.skor : 0);
     const nilaiTotal = totalSesi === 1 ? s1.skor : (nilaiMtk + nilaiBindo);
 
-    const batas = getBatasMapel();
     let evaluasi;
     if (totalSesi === 1) {
-      const batasMapelAktif = s1.mapel === 'Matematika' ? batas.mtk : batas.bindo;
-      const kurang = s1.skor < batasMapelAktif;
-      const prioritasNote = currentSiswa.sudahBimbelTahap1 ? ' - Prioritas Terakhir (Tahap 1)' : '';
-      evaluasi = kurang
-        ? { isRekom: true, label: `DIREKOMENDASIKAN IKUT BIMBEL (${s1.mapel})${prioritasNote}` }
-        : { isRekom: false, label: 'Tuntas' };
+      evaluasi = evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, currentSiswa.sudahBimbelTahap1, [s1.mapel]);
     } else {
       evaluasi = evaluasiRekomendasiSiswa(nilaiMtk, nilaiBindo, currentSiswa.sudahBimbelTahap1);
     }
@@ -2668,7 +2775,8 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       .filter(item => item && String(item.nama || '').trim() !== '' && item.sekolah === selectedSekolah)
       .map(item => {
         const nilai = ekstrakNilaiSiswa(item);
-        const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1));
+        const mapelDiikuti = inferMapelDiikutiSiswa(item);
+        const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1), mapelDiikuti);
         return { ...item, nilai, evaluasi };
       })
       .filter(row => {
@@ -2717,7 +2825,8 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       }
       mapRekap[sek].pendaftar += 1;
       const nilai = ekstrakNilaiSiswa(item);
-      const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1));
+      const mapelDiikuti = inferMapelDiikutiSiswa(item);
+      const evaluasi = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(item.sudah_bimbel_tahap_1), mapelDiikuti);
       if (evaluasi.isRekom) {
         mapRekap[sek].rekomendasi += 1;
       }
@@ -2881,7 +2990,8 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       ['No', 'NISN', 'Nama Siswa', 'Asal Sekolah', 'Urutan Tes', 'Nilai MTK', 'Nilai B.Indo', 'Nilai Total', 'Status Rekomendasi'],
       list.map((s, i) => {
         const nilai = ekstrakNilaiSiswa(s);
-        const evalRes = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(s.sudah_bimbel_tahap_1));
+        const mapelDiikuti = inferMapelDiikutiSiswa(s);
+        const evalRes = evaluasiRekomendasiSiswa(nilai.mtk, nilai.bindo, Boolean(s.sudah_bimbel_tahap_1), mapelDiikuti);
         return [i + 1, s.nisn || '', s.nama, s.sekolah, s.mapel || '', nilai.mtk, nilai.bindo, nilai.total, evalRes.label];
       })
     );
@@ -2943,8 +3053,13 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
         document.getElementById('m-siswa-mapel-mtk').checked = activeMapelSiswa.includes('Matematika');
         document.getElementById('m-siswa-mapel-bindo').checked = activeMapelSiswa.includes('Bahasa Indonesia');
         document.getElementById('m-durasi').value = appState.settings.durasi_menit || 60;
+        const tahap1Cfg = getKebijakanTahap1Config();
         document.getElementById('m-batas-mtk').value = batas.mtk;
         document.getElementById('m-batas-bindo').value = batas.bindo;
+        document.getElementById('m-kebijakan-tahap1').value = tahap1Cfg.mode;
+        document.getElementById('m-batas-mtk-tahap1').value = tahap1Cfg.mtkKhusus;
+        document.getElementById('m-batas-bindo-tahap1').value = tahap1Cfg.bindoKhusus;
+        onKebijakanTahap1Change();
         document.getElementById('m-jadwal').value = appState.settings.jadwal_info || '';
         const activeMapelPost = normalizeActiveMapel(appState.settings.mapel_aktif_post_test ?? appState.settings.mapel_aktif_siswa);
         document.getElementById('m-status-posttest').value = (appState.settings.status_post_test || 'TUTUP').toUpperCase();
@@ -2995,6 +3110,9 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       batas_mtk: batasMtk,
       batas_bindo: batasBindo,
       kkm_rekomendasi: Math.round((batasMtk + batasBindo) / 2),
+      kebijakan_tahap1: document.getElementById('m-kebijakan-tahap1').value,
+      batas_mtk_tahap1: Number(document.getElementById('m-batas-mtk-tahap1').value || 55),
+      batas_bindo_tahap1: Number(document.getElementById('m-batas-bindo-tahap1').value || 55),
       jadwal_info: document.getElementById('m-jadwal').value
     };
   }
@@ -3047,6 +3165,9 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
       appState.settings.mapel_aktif = payload.mapel_aktif_siswa;
       appState.settings.batas_mtk = payload.batas_mtk;
       appState.settings.batas_bindo = payload.batas_bindo;
+      appState.settings.kebijakan_tahap1 = payload.kebijakan_tahap1;
+      appState.settings.batas_mtk_tahap1 = payload.batas_mtk_tahap1;
+      appState.settings.batas_bindo_tahap1 = payload.batas_bindo_tahap1;
       updateDashboardUI();
       await showPopup(data.message || 'Pengaturan Pendaftaran Calon Siswa tersimpan.', 'success');
       initApp();
