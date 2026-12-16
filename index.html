@@ -1768,7 +1768,7 @@
   }
 
   const AC_CONFIGS = [
-    { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah', placeholder: 'Ketik nama SD...', required: true },
+    { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah (Bebas / Dari Daftar Spreadsheet)', placeholder: 'Ketik atau pilih asal sekolah pengajar...' , required: true },
     { id: 'ac-s-sekolah', inputId: 's-sekolah-input', hiddenId: 's-sekolah-val', label: 'Asal Sekolah (Khusus SD Negeri / Inpres)', placeholder: 'Ketik nama SD Negeri atau SD Inpres...', required: true },
     { id: 'ac-filter-siswa-sekolah', inputId: 'filter-siswa-sekolah-input', hiddenId: 'filter-siswa-sekolah-val', label: 'Cari & Pilih Asal Sekolah', placeholder: 'Ketik nama SD untuk melihat hasil...', required: false, onSelect: () => renderTabelSiswa() },
     { id: 'ac-mp-sekolah', inputId: 'mp-sekolah-input', hiddenId: 'mp-sekolah-val', label: '', placeholder: 'Ketik asal sekolah...', required: false }
@@ -1829,9 +1829,21 @@
       if (cfg.onSelect) cfg.onSelect('');
     }
 
+    if (acId === 'ac-p-sekolah') {
+      hiddenEl.value = (inputEl.value || '').trim();
+    }
     const pool = getSekolahListByRole(acId);
     const matches = pool.filter(s => s.toLowerCase().includes(q)).slice(0, 30);
     if (!matches.length) {
+      if (acId === 'ac-p-sekolah') {
+        const typedVal = (inputEl.value || '').trim();
+        listEl.innerHTML = `
+          <div class="px-4 py-2 text-xs text-emerald-800 bg-emerald-50/80 font-semibold">
+            Pengajar bebas mengisi asal sekolah di luar daftar: <b>${escapeHtml(typedVal)}</b>
+          </div>`;
+        listEl.classList.remove('hidden');
+        return;
+      }
       const msgEmpty = acId === 'ac-s-sekolah'
         ? 'Sekolah Negeri / Inpres tidak ditemukan di data Spreadsheet.'
         : 'Sekolah tidak ditemukan di data Spreadsheet.';
@@ -1873,14 +1885,18 @@
   }
 
   function getSelectedSchool(hiddenId, inputId) {
+    const iVal = (document.getElementById(inputId)?.value || '').trim();
+    if (hiddenId === 'p-sekolah-val') {
+      if (iVal) return iVal;
+      return (document.getElementById(hiddenId)?.value || '').trim();
+    }
     const hVal = (document.getElementById(hiddenId)?.value || '').trim();
     if (hVal) return hVal;
-    const iVal = (document.getElementById(inputId)?.value || '').trim();
     if (!iVal) return '';
     const pool = hiddenId === 's-sekolah-val' ? getSekolahListByRole('ac-s-sekolah') : (appState.sekolah || []);
     const exactMatch = pool.find(s => s.toLowerCase() === iVal.toLowerCase());
     if (exactMatch) return exactMatch;
-    return hiddenId === 'p-sekolah-val' ? iVal : '';
+    return '';
   }
 
   function populateSekolahSelects(list) {
@@ -2428,12 +2444,11 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
   async function submitPengajar(e) {
     e.preventDefault();
     const nama = document.getElementById('p-nama').value.trim();
-    const sekolah = getSelectedSchool('p-sekolah-val', 'p-sekolah-input');
+    let sekolah = getSelectedSchool('p-sekolah-val', 'p-sekolah-input');
     const mapel = document.getElementById('p-mapel').value;
 
     if (!sekolah) {
-      const rawSek = (document.getElementById('p-sekolah-input')?.value || '').trim();
-      sekolah = rawSek;
+      sekolah = (document.getElementById('p-sekolah-input')?.value || '').trim();
     }
     if (!sekolah) {
       return showPopup('Silakan ketik atau isi Asal Sekolah terlebih dahulu!', 'warning');
