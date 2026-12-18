@@ -1768,7 +1768,7 @@
   }
 
   const AC_CONFIGS = [
-    { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah (Bebas / Dari Daftar Spreadsheet)', placeholder: 'Ketik atau pilih asal sekolah pengajar...' , required: true },
+    { id: 'ac-p-sekolah', inputId: 'p-sekolah-input', hiddenId: 'p-sekolah-val', label: 'Asal Sekolah', placeholder: 'Ketik atau pilih asal sekolah pengajar...' , required: true },
     { id: 'ac-s-sekolah', inputId: 's-sekolah-input', hiddenId: 's-sekolah-val', label: 'Asal Sekolah (Khusus SD Negeri / Inpres)', placeholder: 'Ketik nama SD Negeri atau SD Inpres...', required: true },
     { id: 'ac-filter-siswa-sekolah', inputId: 'filter-siswa-sekolah-input', hiddenId: 'filter-siswa-sekolah-val', label: 'Cari & Pilih Asal Sekolah', placeholder: 'Ketik nama SD untuk melihat hasil...', required: false, onSelect: () => renderTabelSiswa() },
     { id: 'ac-mp-sekolah', inputId: 'mp-sekolah-input', hiddenId: 'mp-sekolah-val', label: '', placeholder: 'Ketik asal sekolah...', required: false }
@@ -1813,6 +1813,11 @@
     if (window.innerWidth < 1024 && inputEl) {
       setTimeout(() => inputEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     }
+    if (acId === 'ac-p-sekolah' && !(inputEl.value || '').trim()) {
+      const listEl = document.getElementById(`${cfg.id}-list`);
+      if (listEl) listEl.classList.add('hidden');
+      return;
+    }
     filterSchoolSuggestions(acId);
   }
 
@@ -1831,6 +1836,10 @@
 
     if (acId === 'ac-p-sekolah') {
       hiddenEl.value = (inputEl.value || '').trim();
+      if (!q) {
+        listEl.classList.add('hidden');
+        return;
+      }
     }
     const pool = getSekolahListByRole(acId);
     const matches = pool.filter(s => s.toLowerCase().includes(q)).slice(0, 30);
@@ -2496,7 +2505,7 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
     }
   }
 
-  function mulaiTesSiswa(e) {
+  async function mulaiTesSiswa(e) {
     e.preventDefault();
     const nama = document.getElementById('s-nama').value.trim();
     const nisn = onlyDigits(document.getElementById('s-nisn').value);
@@ -2508,6 +2517,15 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
 
     if (nisn.length !== 10) {
       return showPopup(`NISN harus tepat 10 digit angka (saat ini ${nisn.length} digit).`, 'error');
+    }
+
+    // Validasi 1 siswa 1 NISN (cek ke data terbaru dari server jika belum termuat)
+    if (!(appState.results.siswa || []).length && isGasConfigured()) {
+      await loadResults(true);
+    }
+    const nisnSudahAda = (appState.results.siswa || []).some(s => onlyDigits(s.nisn) === nisn);
+    if (nisnSudahAda) {
+      return showPopup(`NISN ${nisn} sudah terdaftar! Satu siswa hanya dapat menggunakan satu NISN untuk pendaftaran.`, 'error');
     }
     if (!sekolah) {
       return showPopup('Pendaftaran Calon Siswa khusus Sekolah Negeri (Negeri dan Inpres). Silakan pilih SD Negeri atau SD Inpres dari daftar sugesti!', 'warning');
